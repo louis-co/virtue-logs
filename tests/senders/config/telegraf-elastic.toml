@@ -1,0 +1,13 @@
+[[outputs.elasticsearch]]
+  urls = ["@BASE@/insert/elasticsearch"]
+  index_name = "checkout-%Y.%m.%d"
+  enable_sniffer = false
+  health_check_interval = "0s"
+  enable_gzip = true
+  manage_template = false
+  [outputs.elasticsearch.headers]
+    AccountID = "71"
+    ProjectID = "@PROJECT@"
+    VL-Msg-Field = "tail.value"
+    VL-Time-Field = "@timestamp"
+    VL-Stream-Fields = "tag.log_source,tag.metric_type"

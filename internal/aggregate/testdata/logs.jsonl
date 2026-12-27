@@ -1,0 +1,6 @@
+{"id":"A","_time":"2026-06-01T12:00:00.000000001Z","app":"cart","level":"info","ms":"5","trace":"t1","_msg":"start order 81","size":"1KB","ip":"192.0.2.1","dur":"1ms"}
+{"id":"B","_time":"2026-06-01T12:00:00.000000002Z","app":"cart","level":"error","ms":"210","trace":"t1","_msg":"payment error order 81","size":"4KiB","ip":"192.0.2.3","dur":"350µs"}
+{"id":"C","_time":"2026-06-01T12:00:15Z","app":"mail","level":"warn","ms":"20","trace":"t1","_msg":"Error queued","size":"20","ip":"203.0.113.5","dur":"1s"}
+{"id":"D","_time":"2026-06-01T12:00:30Z","app":"cart","level":"info","ms":"9","trace":"t1","_msg":"recovered order 81","size":"-1000","ip":"192.0.2.255","dur":"4ms"}
+{"id":"E","_time":"2026-06-01T12:01:00Z","app":"mail","level":"info","trace":"t2","_msg":"errors=0 bytes=42","size":"no","ip":"::1","dur":"2h"}
+{"id":"F","_time":"2026-06-01T12:02:00Z","app":"cart","level":"error","ms":"600","trace":"t3","_msg":"payment error order 82","size":"0","ip":"192.0.3.4","dur":"12m"}

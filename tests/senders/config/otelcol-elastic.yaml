@@ -1,0 +1,40 @@
+receivers:
+  file_log:
+    include: ["@LOG@"]
+    start_at: beginning
+    operators:
+      - type: json_parser
+      - type: move
+        from: attributes.message
+        to: body
+      - type: move
+        from: attributes.service
+        to: resource["service.name"]
+exporters:
+  elasticsearch:
+    endpoints: ["@BASE@/insert/elasticsearch"]
+    logs_index: "orders"
+    compression: gzip
+    headers:
+      AccountID: "71"
+      ProjectID: "@PROJECT@"
+      VL-Msg-Field: body.text,Body
+      VL-Time-Field: "@timestamp"
+      VL-Stream-Fields: resource.attributes.service.name
+    retry:
+      max_retries: 3
+      initial_interval: 1s
+      max_interval: 3s
+    sending_queue:
+      batch:
+        flush_timeout: 500ms
+service:
+  telemetry:
+    metrics:
+      level: none
+    logs:
+      level: error
+  pipelines:
+    logs:
+      receivers: [file_log]
+      exporters: [elasticsearch]

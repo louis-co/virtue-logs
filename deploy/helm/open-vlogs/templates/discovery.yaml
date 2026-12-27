@@ -1,0 +1,49 @@
+{{- if and .Values.agent.enabled (eq .Values.agent.mode "daemonset") .Values.agent.daemonset.discovery -}}
+{{- $name := printf "%s-agent" (include "ov.name" .) -}}
+{{- $binding := printf "%s-%s" $name (.Release.Namespace | sha256sum | trunc 10) -}}
+{{- $ctx := dict "root" . "role" "agent" }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "ov.labels" $ctx | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $binding }}
+  labels:
+    {{- include "ov.labels" $ctx | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: {{ if .Values.agent.daemonset.watch }}["list", "watch"]{{ else }}["list"]{{ end }}
+  {{- if .Values.agent.daemonset.namespaceMetadata }}
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["list"]
+  {{- end }}
+  {{- if .Values.agent.daemonset.nodeMetadata }}
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get"]
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $binding }}
+  labels:
+    {{- include "ov.labels" $ctx | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $binding }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace | quote }}
+{{- end }}

@@ -1,0 +1,11 @@
+{
+  "kind": "Project",
+  "metadata": {
+    "name": "open-vlogs"
+  },
+  "spec": {
+    "display": {
+      "name": "Open VLogs"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{"_time":"2026-06-01T11:59:57Z","_msg":"outside range earlier","id":"a","app":"cart","zone":"eu","level":"info","ms":"0","trace":"z1","user":"A","constant":"same","secret":"private"}
+{"_time":"2026-06-01T12:00:00Z","_msg":"begin attempt","id":"b","app":"cart","zone":"eu","level":"info","ms":"1","trace":"z1","user":"A","constant":"same","secret":"private","extra.flag":"blue","tags":"[\"red\",\"green\"]","payload":"{\"amount\":1,\"code\":200}"}
+{"_time":"2026-06-01T12:00:00.000000001Z","_msg":"error timeout — Ünicode","id":"c","app":"cart","zone":"eu","level":"error","ms":"10","trace":"z1","user":"A","constant":"same","secret":"private","hits":"hot","tags":"[\"red\",\"green\"]","payload":"{\"amount\":10,\"code\":500}"}
+{"_time":"2026-06-01T12:00:09.999999999Z","_msg":"waiting","id":"d","app":"queue","zone":"eu","level":"warn","ms":"3","trace":"z1","constant":"same","secret":"private","extra.flag":"blue"}
+{"_time":"2026-06-01T12:00:10Z","_msg":"recover","id":"e","app":"cart","zone":"eu","level":"info","ms":"15","trace":"z2","user":"B","constant":"same","secret":"private"}
+{"_time":"2026-06-01T12:00:12Z","_msg":"other location","id":"f","app":"cart","zone":"us","level":"warn","trace":"z2","user":"B","constant":"same","secret":"private","extra.flag":"blue"}
+{"_time":"2026-06-01T12:00:17.999999999Z","_msg":"trace missing","id":"g","app":"cart","zone":"eu","level":"debug","ms":"2","constant":"same","secret":"private","extra.flag":"blue"}
+{"_time":"2026-06-01T12:00:20Z","_msg":"bad, \"quote\"\ncontrol","id":"h","app":"cart","zone":"eu","level":"error","ms":"25","trace":"z2","user":"C","constant":"same","secret":"private","tags":"[\"red\",\"green\"]","payload":"{\"amount\":25,\"code\":500}"}
+{"_time":"2026-06-01T12:00:20.000000001Z","_msg":"pay later","id":"i","app":"queue","zone":"eu","level":"info","ms":"1","trace":"z3","user":"C","constant":"same","secret":"private","extra.flag":"blue","payload":"{\"amount\":1,\"code\":200}"}
+{"_time":"2026-06-01T12:00:22Z","_msg":"finish","id":"j","app":"cart","zone":"eu","level":"info","ms":"4","trace":"z3","user":"D","constant":"same","secret":"private","hits":"hot","tags":"[\"red\",\"green\"]"}
+{"_time":"2026-06-01T12:00:29.999999999Z","_msg":"worker error","id":"k","app":"worker","zone":"us","level":"error","ms":"45","trace":"z4","user":"E","constant":"same","secret":"private","extra.flag":"blue","hits":"hot"}
+{"_time":"2026-06-01T12:00:30Z","_msg":"resume worker","id":"l","app":"cart","zone":"eu","level":"info","ms":"2","trace":"z5","user":"D","constant":"same","secret":"private"}
+{"_time":"2026-06-01T12:00:39.999999999Z","_msg":"last included","id":"m","app":"cart","zone":"eu","level":"warn","ms":"6","trace":"z5","user":"D","constant":"same","secret":"private","extra.flag":"blue","hits":"hot"}
+{"_time":"2026-06-01T12:00:40Z","_msg":"outside range later","id":"n","app":"cart","zone":"eu","level":"error","ms":"3","trace":"z6","user":"D","constant":"same","secret":"private"}
+{"_time":"2026-06-01T12:00:47Z","_msg":"outside range finish","id":"o","app":"cart","zone":"eu","level":"info","ms":"1","trace":"z6","user":"E","constant":"same","secret":"private"}

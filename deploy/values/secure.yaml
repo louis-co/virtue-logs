@@ -1,0 +1,13 @@
+# These are names of existing Secrets, never credential values.
+security:
+  tlsSecret: logs-serving-tls
+  tokenSecret: logs-access
+agent:
+  tenant:
+    account: 7
+    project: 4
+networkPolicy:
+  clients:
+    - podSelector:
+        matchLabels:
+          logs-client: "true"

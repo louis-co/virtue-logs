@@ -1,0 +1,68 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          {"key": "service.name", "value": {"stringValue": "checkout"}}
+        ]
+      },
+      "scopeLogs": [{
+        "scope": {
+          "name": "checkout.client",
+          "version": "1.2",
+          "attributes": [
+            {"key": "service.name", "value": {"stringValue": "library"}}
+          ]
+        },
+        "logRecords": [
+          {
+            "timeUnixNano": "1780315200123456789",
+            "body": {"stringValue": "record shadows resource"},
+            "attributes": [
+              {"key": "service.name", "value": {"stringValue": "gateway"}}
+            ]
+          },
+          {
+            "timeUnixNano": "1780315200123456790",
+            "body": {"kvlistValue": {"values": [
+              {"key": "message", "value": {"stringValue": "record and body overlap"}},
+              {"key": "level", "value": {"stringValue": "warning"}},
+              {"key": "service.name", "value": {"stringValue": "cart"}}
+            ]}},
+            "attributes": [
+              {"key": "service.name", "value": {"stringValue": "gateway"}},
+              {"key": "level", "value": {"stringValue": "info"}}
+            ]
+          },
+          {
+            "timeUnixNano": "1780315200123456792",
+            "body": {"kvlistValue": {"values": [
+              {"key": "message", "value": {"stringValue": "body and resource overlap"}},
+              {"key": "service.name", "value": {"stringValue": "billing"}}
+            ]}}
+          }
+        ]
+      }]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {"key": "region", "value": {"stringValue": "west"}},
+          {"key": "region", "value": {"stringValue": "east"}}
+        ]
+      },
+      "scopeLogs": [{
+        "logRecords": [
+          {
+            "timeUnixNano": "1780315200123456791",
+            "body": {"stringValue": "repeated attributes"},
+            "attributes": [
+              {"key": "stage", "value": {"stringValue": "first"}},
+              {"key": "stage", "value": {"stringValue": "last"}}
+            ]
+          }
+        ]
+      }]
+    }
+  ]
+}

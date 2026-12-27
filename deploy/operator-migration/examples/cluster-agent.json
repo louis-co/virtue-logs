@@ -1,0 +1,67 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "metadata": {"resourceVersion": ""},
+  "items": [
+    {
+      "apiVersion": "operator.victoriametrics.com/v1",
+      "kind": "VLCluster",
+      "metadata": {"name": "events", "namespace": "logs"},
+      "spec": {
+        "vlstorage": {
+          "replicaCount": 3,
+          "retentionPeriod": "4w",
+          "storage": {
+            "volumeClaimTemplate": {
+              "spec": {
+                "accessModes": ["ReadWriteOnce"],
+                "storageClassName": "fast-ssd",
+                "resources": {"requests": {"storage": "100Gi"}}
+              }
+            }
+          },
+          "extraArgs": {"storage.minFreeDiskSpaceBytes": "1GB"}
+        },
+        "vlinsert": {
+          "replicaCount": 2,
+          "podDisruptionBudget": {"minAvailable": 1},
+          "resources": {
+            "requests": {"cpu": "250m", "memory": "256Mi"},
+            "limits": {"cpu": "1", "memory": "512Mi"}
+          }
+        },
+        "vlselect": {
+          "replicaCount": 3,
+          "podDisruptionBudget": {"minAvailable": 1},
+          "resources": {
+            "requests": {"cpu": "250m", "memory": "256Mi"},
+            "limits": {"cpu": "1", "memory": "512Mi"}
+          },
+          "extraArgs": {"search.maxConcurrentRequests": "2"}
+        }
+      }
+    },
+    {
+      "apiVersion": "operator.victoriametrics.com/v1",
+      "kind": "VLAgent",
+      "metadata": {"name": "receiver", "namespace": "logs"},
+      "spec": {
+        "replicaCount": 2,
+        "storage": {
+          "volumeClaimTemplate": {
+            "spec": {
+              "resources": {"requests": {"storage": "8Gi"}}
+            }
+          }
+        },
+        "remoteWrite": [
+          {
+            "url": "http://vlinsert-events.logs.svc:9481/insert/native",
+            "headers": ["AccountID: 7", "ProjectID: 4"],
+            "maxDiskUsage": "2GiB"
+          }
+        ]
+      }
+    }
+  ]
+}

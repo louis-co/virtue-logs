@@ -1,0 +1,175 @@
+[
+  {
+    "name": "rsyslog protocol 23",
+    "wire": "<34>1 2026-12-22T12:34:56.123456789+01:00 edge-2 sudo 619 AU9 [audit@32473 user=\"alix\" action=\"backup\"][timeQuality tzKnown=\"1\"] approved",
+    "want": {
+      "timestamp": "2026-12-22T12:34:56.123456789+01:00",
+      "hostname": "edge-2",
+      "app_name": "sudo",
+      "proc_id": "619",
+      "msg_id": "AU9",
+      "audit@32473.user": "alix",
+      "audit@32473.action": "backup",
+      "timeQuality.tzKnown": "1",
+      "message": "approved",
+      "severity": "2",
+      "level": "critical",
+      "priority": "34",
+      "facility": "4",
+      "facility_keyword": "auth",
+      "format": "rfc5424"
+    }
+  },
+  {
+    "name": "syslog-ng legacy",
+    "wire": "<13>Jan  1 04:15:09 worker-d scheduler[1002]: task completed",
+    "want": {
+      "timestamp": "2026-01-01T04:15:09Z",
+      "hostname": "worker-d",
+      "app_name": "scheduler",
+      "proc_id": "1002",
+      "message": "task completed",
+      "level": "notice",
+      "facility_keyword": "user",
+      "format": "rfc3164"
+    }
+  },
+  {
+    "name": "BSD year rollover",
+    "wire": "<86>Dec 31 23:59:59 node sshd[2189]: Accepted key",
+    "want": {
+      "timestamp": "2025-12-31T23:59:59Z",
+      "app_name": "sshd",
+      "hostname": "node",
+      "facility_keyword": "authpriv",
+      "level": "info",
+      "message": "Accepted key"
+    }
+  },
+  {
+    "name": "local socket omits hostname",
+    "wire": "<27>Jan  1 20:12:31 cron[71]: command failed",
+    "want": {
+      "app_name": "cron",
+      "proc_id": "71",
+      "message": "command failed",
+      "level": "error",
+      "facility_keyword": "daemon"
+    }
+  },
+  {
+    "name": "RFC 3339 legacy",
+    "wire": "<14>2026-01-01T08:01:02.003Z db postgres: flush",
+    "want": {
+      "timestamp": "2026-01-01T08:01:02.003Z",
+      "hostname": "db",
+      "app_name": "postgres",
+      "message": "flush"
+    }
+  },
+  {
+    "name": "SIEM CEF extensions",
+    "wire": "<189>1 2026-01-02T10:03:04Z fw-a gateway 373 AUDIT - CEF:0|Edge\\|Lab|Firewall|4.2|801|Blocked policy|8|src=192.0.2.4 dpt=443 msg=Action denied note=x\\=y\\nline two path=C:\\\\tmp",
+    "want": {
+      "format": "rfc5424",
+      "level": "notice",
+      "facility_keyword": "local7",
+      "cef.version": "0",
+      "cef.device_vendor": "Edge|Lab",
+      "cef.device_product": "Firewall",
+      "cef.device_version": "4.2",
+      "cef.device_event_class_id": "801",
+      "cef.name": "Blocked policy",
+      "cef.severity": "8",
+      "cef.extension.src": "192.0.2.4",
+      "cef.extension.dpt": "443",
+      "cef.extension.msg": "Action denied",
+      "cef.extension.note": "x=y\nline two",
+      "cef.extension.path": "C:\\tmp"
+    }
+  },
+  {
+    "name": "CEF in 3164 tag",
+    "wire": "<4>Jan  1 01:02:03 router CEF:1|Acme|Agent|7|AB-CD|Cold start|4|",
+    "want": {
+      "app_name": "CEF",
+      "cef.name": "Cold start",
+      "cef.device_event_class_id": "AB-CD",
+      "level": "warning"
+    }
+  },
+  {
+    "name": "MITRE CEE",
+    "wire": "<163>1 - node worker 7 EA0 - @cee: {\"message\":\"sync failed\",\"http\":{\"status\":503},\"retries\":false,\"labels\":[\"hot\",\"cold\"],\"trace\":9007199254740993}",
+    "want": {
+      "message": "sync failed",
+      "http.status": "503",
+      "retries": "false",
+      "labels": "[\"hot\",\"cold\"]",
+      "trace": "9007199254740993",
+      "timestamp": "-",
+      "facility_keyword": "local4"
+    }
+  },
+  {
+    "name": "RFC 5424 nil values",
+    "wire": "<0>1 - - - - - - briefly down",
+    "want": {
+      "priority": "0",
+      "level": "emerg",
+      "facility_keyword": "kern",
+      "timestamp": "-",
+      "hostname": "-",
+      "proc_id": "-",
+      "msg_id": "-",
+      "message": "briefly down"
+    }
+  },
+  {
+    "name": "plain local text",
+    "wire": "kernel startup complete",
+    "want": {
+      "format": "rfc3164",
+      "message": "kernel startup complete"
+    }
+  },
+  {
+    "name": "malformed CEE",
+    "wire": "<11>1 - node app - - - @cee: {\"bad\":}",
+    "want": {
+      "message": "@cee: {\"bad\":}"
+    }
+  },
+  {
+    "name": "malformed CEF",
+    "wire": "<11>1 - node app - - - CEF:0|partial|only",
+    "want": {
+      "message": "CEF:0|partial|only"
+    }
+  },
+  {
+    "name": "malformed extension",
+    "wire": "<11>1 - node app - - - CEF:0|A|B|C|D|E|7|a=b=c",
+    "want": {
+      "message": "CEF:0|A|B|C|D|E|7|a=b=c"
+    }
+  },
+  {
+    "name": "RFC 5424 escaped SD",
+    "wire": "<13>1 - srv app 1 hx [x@9 first=\"a\\]b\" second=\"two \\\\ slash\" third=\"say \\\"hi\\\"\"] ok",
+    "want": {
+      "x@9.first": "a]b",
+      "x@9.second": "two \\ slash",
+      "x@9.third": "say \"hi\"",
+      "message": "ok"
+    }
+  },
+  {
+    "name": "broken structured data",
+    "wire": "<3>1 - srv app 1 hx [broken key=",
+    "want": {
+      "hostname": "srv",
+      "message": "[broken key="
+    }
+  }
+]

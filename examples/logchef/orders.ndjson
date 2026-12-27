@@ -1,0 +1,7 @@
+{"_time":0,"_msg":"basket opened","service":"checkout","env":"prod","level":"info","region":"west","order_id":"order-31","status":200,"duration_ms":14}
+{"_time":0,"_msg":"payment timed out","service":"checkout","env":"prod","level":"error","region":"east","order_id":"order-32","status":504,"duration_ms":2550}
+{"_time":0,"_msg":"payment rejected","service":"checkout","env":"prod","level":"error","region":"west","order_id":"order-33","status":402,"duration_ms":88}
+{"_time":0,"_msg":"retry scheduled","service":"checkout","env":"prod","level":"warn","region":"east","order_id":"order-34","status":429,"duration_ms":123}
+{"_time":0,"_msg":"receipt sent","service":"checkout","env":"prod","level":"info","region":"east","order_id":"order-35","status":200,"duration_ms":73}
+{"_time":0,"_msg":"development control","service":"checkout","env":"dev","level":"error","region":"dev-only","order_id":"excluded-dev","dev_only":"outside scope"}
+{"_time":0,"_msg":"another service control","service":"catalog","env":"prod","level":"error","region":"catalog-only","order_id":"excluded-service","catalog_only":"outside scope"}

@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mode": {"enum": ["single", "cluster"]},
+    "image": {"$ref": "#/definitions/image"},
+    "imagePullSecrets": {"type": "array", "items": {"type": "object", "required": ["name"]}},
+    "nodeSelector": {"type": "object", "additionalProperties": {"type": "string"}},
+    "tolerations": {"type": "array", "items": {"type": "object"}},
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": {"$ref": "#/definitions/quantity"},
+        "storageClassName": {"type": "string"},
+        "retentionPeriod": {"type": "string", "pattern": "^[1-9][0-9]*(h|d|w|y)$"},
+        "minFreeBytes": {"$ref": "#/definitions/bytes"},
+        "goMemoryLimit": {"$ref": "#/definitions/memory"},
+        "resources": {"$ref": "#/definitions/resources"}
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxMemoryPerQuery": {"$ref": "#/definitions/bytes"},
+        "maxConcurrentRequests": {"type": "integer", "minimum": 1}
+      }
+    },
+    "cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "storageReplicas": {"$ref": "#/definitions/replicas"},
+        "insertReplicas": {"$ref": "#/definitions/replicas"},
+        "selectReplicas": {"$ref": "#/definitions/replicas"},
+        "podDisruptionBudget": {"$ref": "#/definitions/podDisruptionBudget"},
+        "goMemoryLimit": {"$ref": "#/definitions/memory"},
+        "resources": {"$ref": "#/definitions/resources"}
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "clients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "podSelector": {"type": "object"},
+              "namespaceSelector": {"type": "object"},
+              "ipBlock": {"type": "object"}
+            }
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["authReloadInterval"],
+      "additionalProperties": false,
+      "properties": {
+        "tlsSecret": {"$ref": "#/definitions/secretName"},
+        "tokenSecret": {"$ref": "#/definitions/secretName"},
+        "authReloadInterval": {"type": "string", "pattern": "^[1-9][0-9]{0,5}[smh]$"}
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "mode": {"enum": ["receiver", "daemonset"]},
+        "image": {"$ref": "#/definitions/image"},
+        "goMemoryLimit": {"$ref": "#/definitions/memory"},
+        "resources": {"$ref": "#/definitions/resources"},
+        "queueBytes": {"$ref": "#/definitions/bytes"},
+        "tenant": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "account": {"$ref": "#/definitions/tenantPart"},
+            "project": {"$ref": "#/definitions/tenantPart"}
+          }
+        },
+        "receiver": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "replicas": {"$ref": "#/definitions/replicas"},
+            "podDisruptionBudget": {"$ref": "#/definitions/podDisruptionBudget"},
+            "size": {"$ref": "#/definitions/quantity"},
+            "storageClassName": {"type": "string"}
+          }
+        },
+        "daemonset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["logsPath", "statePath", "dockerRoot"],
+          "properties": {
+            "logsPath": {"$ref": "#/definitions/hostPath"},
+            "statePath": {"$ref": "#/definitions/hostPath"},
+            "dockerRoot": {
+              "anyOf": [
+                {"const": ""},
+                {
+                  "allOf": [
+                    {"$ref": "#/definitions/hostPath"},
+                    {"pattern": "^/.+/containers$", "not": {"const": "/var/log/containers"}}
+                  ]
+                }
+              ]
+            },
+            "excludeFilter": {"type": "string"},
+            "discovery": {"type": "boolean"},
+            "watch": {"type": "boolean"},
+            "skipExisting": {"type": "boolean"},
+            "namespaceMetadata": {"type": "boolean"},
+            "nodeMetadata": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "podDisruptionBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "minAvailable"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "minAvailable": {"type": "integer", "minimum": 1, "maximum": 63}
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9._:/-]*$"},
+        "tag": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"},
+        "digest": {"type": "string", "pattern": "^(sha256:[a-f0-9]{64})?$"},
+        "pullPolicy": {"enum": ["Never", "IfNotPresent", "Always"]}
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["requests", "limits"],
+      "properties": {
+        "requests": {"type": "object", "required": ["cpu", "memory"]},
+        "limits": {"type": "object", "required": ["cpu", "memory"]}
+      }
+    },
+    "hostPath": {
+      "type": "string",
+      "pattern": "^(/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)+$",
+      "not": {
+        "anyOf": [
+          {"pattern": "^/(boot|dev|etc|proc|root|run|sys|usr|var/run|var/lib/(kubelet|kubernetes))(/|$)"},
+          {"enum": ["/bin", "/home", "/lib", "/mnt", "/opt", "/sbin", "/srv", "/tmp", "/var", "/var/lib", "/var/log", "/var/lib/docker"]},
+          {"pattern": "/(secrets?|[^/]+[.]sock)(/|$)"}
+        ]
+      }
+    },
+    "quantity": {"type": "string", "pattern": "^[1-9][0-9]*[KMGTPE]i?$"},
+    "bytes": {"type": "string", "pattern": "^[1-9][0-9]*([KMGT]i?B)?$"},
+    "memory": {"type": "string", "pattern": "^[1-9][0-9]*([KMGT]iB)?$"},
+    "replicas": {"type": "integer", "minimum": 1, "maximum": 64},
+    "tenantPart": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "secretName": {"type": "string", "maxLength": 253, "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?([.][a-z0-9]([-a-z0-9]*[a-z0-9])?)*)?$"}
+  }
+}

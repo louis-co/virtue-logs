@@ -1,0 +1,15 @@
+  out:
+    type: loki
+    inputs: [decoded]
+    endpoint: "@BASE@"
+    path: "/insert/loki/api/v1/push?_msg_field=message"
+    tenant_id: "71:@PROJECT@"
+    compression: snappy
+    labels:
+      service: checkout
+    encoding:
+      codec: json
+    batch:
+      timeout_secs: 1
+    healthcheck:
+      enabled: false

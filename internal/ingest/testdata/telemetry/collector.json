@@ -1,0 +1,202 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "cart"
+            }
+          },
+          {
+            "key": "k8s.namespace.name",
+            "value": {
+              "stringValue": "storefront"
+            }
+          },
+          {
+            "key": "deployment.environment.name",
+            "value": {
+              "stringValue": "test"
+            }
+          }
+        ]
+      },
+      "scopeLogs": [
+        {
+          "scope": {
+            "name": "io.example.cart",
+            "version": "3.1.0",
+            "attributes": [
+              {
+                "key": "lib.language",
+                "value": {
+                  "stringValue": "go"
+                }
+              }
+            ]
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1780315200123456789",
+              "observedTimeUnixNano": "1780315200123456834",
+              "severityNumber": 17,
+              "severityText": "ERR",
+              "body": {
+                "stringValue": "card authorization failed"
+              },
+              "attributes": [
+                {
+                  "key": "http.request.method",
+                  "value": {
+                    "stringValue": "POST"
+                  }
+                },
+                {
+                  "key": "cart_id",
+                  "value": {
+                    "intValue": "9007199254740993"
+                  }
+                },
+                {
+                  "key": "retry.after",
+                  "value": {
+                    "doubleValue": 1.25
+                  }
+                },
+                {
+                  "key": "retryable",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "blob",
+                  "value": {
+                    "bytesValue": "/wCr"
+                  }
+                },
+                {
+                  "key": "tags",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "failed"
+                        },
+                        {
+                          "intValue": "17"
+                        },
+                        {
+                          "boolValue": true
+                        },
+                        {
+                          "kvlistValue": {
+                            "values": [
+                              {
+                                "key": "state",
+                                "value": {
+                                  "stringValue": "queued"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "customer",
+                  "value": {
+                    "kvlistValue": {
+                      "values": [
+                        {
+                          "key": "region",
+                          "value": {
+                            "stringValue": "west"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "flags": 1,
+              "traceId": "000102030405060708090a0b0c0d0e0f",
+              "spanId": "f0f1f2f3f4f5f6f7",
+              "eventName": "checkout.failed"
+            },
+            {
+              "observedTimeUnixNano": "1780315200123456790",
+              "severityNumber": 14,
+              "body": {
+                "kvlistValue": {
+                  "values": [
+                    {
+                      "key": "message",
+                      "value": {
+                        "stringValue": "retry pending"
+                      }
+                    },
+                    {
+                      "key": "queue",
+                      "value": {
+                        "kvlistValue": {
+                          "values": [
+                            {
+                              "key": "length",
+                              "value": {
+                                "intValue": "3"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "attributes": [
+                {
+                  "key": "service.name",
+                  "value": {
+                    "stringValue": "shadow"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "io.example.cart.worker"
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1780315200123456791",
+              "body": {
+                "stringValue": "recovered"
+              },
+              "attributes": [
+                {
+                  "key": "msg",
+                  "value": {
+                    "stringValue": "retry completed"
+                  }
+                },
+                {
+                  "key": "count",
+                  "value": {
+                    "intValue": "42"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

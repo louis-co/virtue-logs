@@ -1,0 +1,17 @@
+[agent]
+  interval = "1s"
+  flush_interval = "1s"
+  omit_hostname = true
+  quiet = true
+
+[[inputs.tail]]
+  files = ["@LOG@"]
+  initial_read_offset = "beginning"
+  watch_method = "poll"
+  data_format = "value"
+  data_type = "string"
+  [inputs.tail.tags]
+    metric_type = "logs"
+    log_source = "checkout"
+
+@SINK@

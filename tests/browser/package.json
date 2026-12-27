@@ -1,0 +1,6 @@
+{
+  "name": "open-vlogs-explorer-tests",
+  "private": true,
+  "scripts": { "test": "node --test explorer.test.mjs" },
+  "devDependencies": { "playwright": "1.61.1", "prettier": "3.8.3" }
+}

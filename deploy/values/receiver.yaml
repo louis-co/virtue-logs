@@ -1,0 +1,6 @@
+agent:
+  enabled: true
+  mode: receiver
+  receiver:
+    replicas: 1
+    size: 2Gi

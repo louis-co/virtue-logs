@@ -1,0 +1,54 @@
+# Test only. Synthetic CRI-O lines with simulated pod enrichment.
+data_dir: "."
+sources:
+  synthetic:
+    type: file
+    include: ["application.log"]
+    read_from: beginning
+transforms:
+  application:
+    type: remap
+    inputs: [synthetic]
+    source: |
+      line = parse_regex!(.message, r'^(?P<time>\S+) stdout F (?P<text>.*)$')
+      . = {}
+      ."@timestamp" = parse_timestamp!(line.time, format: "%+")
+      .timestamp = ."@timestamp"
+      .log_type = "application"
+      .log_source = "container"
+      .hostname = "worker-1"
+      .kubernetes = {"namespace_name": "shop", "pod_name": "api-7c98", "container_name": "api", "labels": {"app": "checkout"}}
+      if starts_with(line.text, "{") {
+        . = merge!(., parse_json!(line.text))
+      } else {
+        .message = line.text
+      }
+sinks:
+  out:
+    type: {{.Type}}
+    inputs: [application]
+    tls:
+      ca_file: "gateway.pem"
+    compression: gzip
+    batch:
+      timeout_secs: 1
+    request:
+      headers: {{.Headers}}
+{{if eq .Type "http"}}
+    uri: "{{.Endpoint}}"
+    method: post
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    auth:
+      strategy: bearer
+      token: "{{.Marker}}"
+{{else}}
+    endpoints: ["{{.Endpoint}}"]
+    api_version: v8
+    mode: bulk
+    bulk:
+      action: create
+      index: app-write
+{{end}}

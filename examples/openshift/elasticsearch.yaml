@@ -1,0 +1,38 @@
+# Apply rbac.yaml and provision the CA and token first. Choose one output example.
+apiVersion: observability.openshift.io/v1
+kind: ClusterLogForwarder
+metadata:
+  name: open-vlogs
+  namespace: openshift-logging
+spec:
+  serviceAccount:
+    name: open-vlogs-collector
+  outputs:
+    - name: vlogs
+      type: elasticsearch
+      tls:
+        ca:
+          configMapName: open-vlogs-ca
+          key: ca.crt
+      elasticsearch:
+        url: https://logs.example.com/insert/elasticsearch
+        version: 8
+        index: app-write
+        authentication:
+          token:
+            from: secret
+            secret:
+              name: open-vlogs-auth
+              key: token
+        tuning:
+          compression: gzip
+        headers:
+          AccountID: "71"
+          ProjectID: "42"
+          VL-Msg-Field: "msg,_msg,message"
+          VL-Time-Field: "@timestamp"
+          VL-Stream-Fields: "kubernetes.namespace_name,kubernetes.container_name"
+  pipelines:
+    - name: applications
+      inputRefs: [application]
+      outputRefs: [vlogs]

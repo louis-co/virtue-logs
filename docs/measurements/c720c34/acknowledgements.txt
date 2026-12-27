@@ -1,0 +1,27 @@
+rows per run 8192 input sha256 9f1b57c05013c1016bf03d3db04ab324ff74ed5e60dc9933da0326ed422dee09
+open-vlogs sha256 dc71d5c806a997c7d843a25b6c896027985acbb5878ab3171abd2972942b5fb1
+victorialogs sha256 626b0b9ca94e4023d09569acb014ee21b6ec1e96dc3a62bdbddc72e4154d17fd
+1 graceful open-vlogs matched 8192 missing 0 extra 0
+1 graceful victorialogs matched 8192 missing 0 extra 0
+1 visible open-vlogs matched 8192 missing 0 extra 0
+1 visible victorialogs matched 0 missing 8192 extra 0
+1 immediate open-vlogs matched 8192 missing 0 extra 0
+1 immediate victorialogs matched 0 missing 8192 extra 0
+1 delayed open-vlogs matched 8192 missing 0 extra 0
+1 delayed victorialogs matched 8192 missing 0 extra 0
+2 graceful victorialogs matched 8192 missing 0 extra 0
+2 graceful open-vlogs matched 8192 missing 0 extra 0
+2 visible victorialogs matched 0 missing 8192 extra 0
+2 visible open-vlogs matched 8192 missing 0 extra 0
+2 immediate victorialogs matched 0 missing 8192 extra 0
+2 immediate open-vlogs matched 8192 missing 0 extra 0
+2 delayed victorialogs matched 8192 missing 0 extra 0
+2 delayed open-vlogs matched 8192 missing 0 extra 0
+3 graceful open-vlogs matched 8192 missing 0 extra 0
+3 graceful victorialogs matched 8192 missing 0 extra 0
+3 visible open-vlogs matched 8192 missing 0 extra 0
+3 visible victorialogs matched 0 missing 8192 extra 0
+3 immediate open-vlogs matched 8192 missing 0 extra 0
+3 immediate victorialogs matched 0 missing 8192 extra 0
+3 delayed open-vlogs matched 8192 missing 0 extra 0
+3 delayed victorialogs matched 8192 missing 0 extra 0

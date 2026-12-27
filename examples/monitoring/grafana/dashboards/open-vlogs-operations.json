@@ -1,0 +1,2074 @@
+{
+  "uid": "open-vlogs-operations",
+  "title": "Open VLogs operations",
+  "description": "Check scrape health, ingestion, storage pressure, query cost, router behavior and Linux resource limits. Filter by instance to isolate a node or tier.",
+  "tags": [
+    "open-vlogs",
+    "operations",
+    "prometheus"
+  ],
+  "schemaVersion": 40,
+  "version": 2,
+  "editable": true,
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "15s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "refresh": "30s",
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "instance",
+        "label": "Instance",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "open-vlogs-metrics"
+        },
+        "definition": "label_values(up{job=\"open-vlogs\"}, instance)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(up{job=\"open-vlogs\"}, instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Scrape health",
+      "description": "Lowest scrape status across selected targets. An absent target produces no sample. Check the separate missing-target alert.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "min (up{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "Scrape health",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 1,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Accepted / sec",
+      "description": "Rows accepted by the protocol per second. Includes debug events and rows outside the retention window.",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (rate(vl_rows_ingested_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "Accepted / sec",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#30A491"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Dropped · 5 min",
+      "description": "Estimated rows lost to invalid input, retention, future timestamps or write failures. Intentional debug writes are excluded.",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (increase(vl_rows_dropped_total{job=\"open-vlogs\",instance=~\"$instance\",reason!=\"debug\"}[5m]))",
+          "legendFormat": "Dropped · 5 min",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Rows stored",
+      "description": "Rows in active local storage, including pending writes. A router contributes no storage series.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (vl_storage_rows{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "Rows stored",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Read-only nodes",
+      "description": "Selected local stores refusing writes because of low disk space.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (vl_storage_is_read_only{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "Read-only nodes",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Lowest disk free",
+      "description": "Smallest free fraction of a filesystem that hosts a selected storage node. Filesystem totals include all applications.",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "min (vl_free_disk_space_bytes{job=\"open-vlogs\",instance=~\"$instance\"} / (vl_total_disk_space_bytes{job=\"open-vlogs\",instance=~\"$instance\"} > 0))",
+          "legendFormat": "Lowest disk free",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 0.1,
+                "color": "orange"
+              },
+              {
+                "value": 0.2,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      }
+    },
+    {
+      "id": 7,
+      "type": "row",
+      "title": "Ingestion",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Rows accepted by protocol",
+      "description": "Rows per second, including debug rows. Select one tier at a time when forwarding data.",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (type) (rate(vl_rows_ingested_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{type}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Dropped rows by reason",
+      "description": "Rows skipped each second. Debug rows are excluded. Timestamp drops are counted by storage, so they can lack a protocol.",
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (reason) (rate(vl_rows_dropped_total{job=\"open-vlogs\",instance=~\"$instance\",reason!=\"debug\"}[$__rate_interval]))",
+          "legendFormat": "{{reason}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Normalized input",
+      "description": "Estimated normalized event bytes before compression. Transport bytes can differ.",
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (type) (rate(vl_bytes_ingested_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "{{type}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Storage and durability",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Disk free by instance",
+      "description": "Free space on the data filesystem. The denominator excludes unknown and zero capacities.",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "vl_free_disk_space_bytes{job=\"open-vlogs\",instance=~\"$instance\"} / (vl_total_disk_space_bytes{job=\"open-vlogs\",instance=~\"$instance\"} > 0)",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          },
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 0.1,
+                "color": "orange"
+              },
+              {
+                "value": 0.2,
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Bytes by storage stage",
+      "description": "Immutable parts include indexes. Pending rows and the write-ahead log can overlap. Do not add these three series.",
+      "gridPos": {
+        "x": 8,
+        "y": 14,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (vl_compressed_data_size_bytes{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "Parts",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (open_vlogs_wal_bytes{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "Write-ahead log",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (open_vlogs_pending_bytes{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "Pending",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Pending rows",
+      "description": "Rows awaiting compression. Sustained growth can signal storage pressure.",
+      "gridPos": {
+        "x": 16,
+        "y": 14,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (instance) (vl_pending_rows{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Compression ratio",
+      "description": "Normalized source bytes divided by immutable part bytes, including indexes. Hidden for unmeasured legacy rows or empty stores.",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (instance) (vl_uncompressed_data_size_bytes{job=\"open-vlogs\",instance=~\"$instance\"}) / (sum by (instance) (vl_compressed_data_size_bytes{job=\"open-vlogs\",instance=~\"$instance\"}) > 0)",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:×",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Durable writes",
+      "description": "Transactions and successful disk syncs per second. Shared sync groups can include several transactions.",
+      "gridPos": {
+        "x": 8,
+        "y": 22,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (rate(open_vlogs_wal_transactions_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "Transactions",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (rate(open_vlogs_wal_syncs_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "Disk syncs",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Column cache hit rate",
+      "description": "Fraction of column lookups that reused decoded data. Gaps indicate no requests in the interval.",
+      "gridPos": {
+        "x": 16,
+        "y": 22,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "1 - rate(vm_cache_misses_total{job=\"open-vlogs\",instance=~\"$instance\",type=\"storage/columns\"}[$__rate_interval]) / (rate(vm_cache_requests_total{job=\"open-vlogs\",instance=~\"$instance\",type=\"storage/columns\"}[$__rate_interval]) > 0)",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "Search and capacity",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Query traffic",
+      "description": "Queries received, failed or over the slow-query threshold per second. Failures and slow queries can overlap.",
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (rate(vl_select_requests_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "Received",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (rate(vl_select_errors_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "Errors",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (rate(vl_slow_queries_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "Slow",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum (rate(open_vlogs_select_partial_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat": "Partial",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Mean HTTP duration",
+      "description": "Weighted mean processing and queue time for active insert and LogsQL routes. Streaming responses contribute when they finish.",
+      "gridPos": {
+        "x": 8,
+        "y": 31,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (path) (rate(vl_http_request_duration_seconds_sum{job=\"open-vlogs\",instance=~\"$instance\",path=~\"/(insert/.*|select/logsql/.*)\"}[$__rate_interval])) / (sum by (path) (rate(vl_http_request_duration_seconds_count{job=\"open-vlogs\",instance=~\"$instance\",path=~\"/(insert/.*|select/logsql/.*)\"}[$__rate_interval])) > 0)",
+          "legendFormat": "{{path}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Rows scanned · p95",
+      "description": "Approximate 95th percentile from the per-query histogram for each instance. Empty intervals are hidden.",
+      "gridPos": {
+        "x": 16,
+        "y": 31,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (instance, le) (rate(vl_storage_per_query_processed_rows_bucket{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval]))) and on (instance) (sum by (instance) (rate(vl_storage_per_query_processed_rows_count{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval])) > 0)",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Concurrent slots in use",
+      "description": "Fraction of insert and query workers occupied at scrape time. Brief peaks between scrapes may not appear.",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "vm_concurrent_insert_current{job=\"open-vlogs\",instance=~\"$instance\"} / (vm_concurrent_insert_capacity{job=\"open-vlogs\",instance=~\"$instance\"} > 0)",
+          "legendFormat": "Insert · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "vl_concurrent_select_current{job=\"open-vlogs\",instance=~\"$instance\"} / (vl_concurrent_select_capacity{job=\"open-vlogs\",instance=~\"$instance\"} > 0)",
+          "legendFormat": "Select · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          },
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Waiting for a slot",
+      "description": "Requests waiting for an available insert or query worker. Compare with timeout alerts and the time spent per route.",
+      "gridPos": {
+        "x": 8,
+        "y": 39,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (operation) (open_vlogs_waiting_requests{job=\"open-vlogs\",instance=~\"$instance\"})",
+          "legendFormat": "{{operation}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Go heap",
+      "description": "Bytes held by Go heap objects at scrape time. This excludes some process and operating system memory.",
+      "gridPos": {
+        "x": 16,
+        "y": 39,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "open-vlogs-metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "editorMode": "code",
+          "expr": "go_memstats_heap_alloc_bytes{job=\"open-vlogs\",instance=~\"$instance\"}",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 9,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "row",
+      "title": "Routers and log rules · optional",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 26,
+          "type": "timeseries",
+          "title": "Storage node failures",
+          "description": "Failed internal calls per second. The node index is local to the named router and starts at zero.",
+          "gridPos": {
+            "x": 0,
+            "y": 48,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "rate(open_vlogs_node_failures_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval])",
+              "legendFormat": "{{instance}} · node {{node}}",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "fillOpacity": 9,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 27,
+          "type": "timeseries",
+          "title": "Write rerouting",
+          "description": "Events per second sent along another route after a failure. Compare node failures and partial query results.",
+          "gridPos": {
+            "x": 8,
+            "y": 48,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "rate(open_vlogs_node_events_rerouted_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval])",
+              "legendFormat": "{{instance}} · node {{node}}",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "fillOpacity": 9,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 28,
+          "type": "timeseries",
+          "title": "Log rule health",
+          "description": "Built-in LogsQL engine only. Loaded and failing rules are counted separately from active alert instances.",
+          "gridPos": {
+            "x": 16,
+            "y": 48,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "sum (open_vlogs_rules{job=\"open-vlogs\",instance=~\"$instance\"})",
+              "legendFormat": "Loaded rules",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "sum (open_vlogs_rules_failed{job=\"open-vlogs\",instance=~\"$instance\"})",
+              "legendFormat": "Failed rules",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "sum by (state) (open_vlogs_alerts{job=\"open-vlogs\",instance=~\"$instance\"})",
+              "legendFormat": "{{state}} alerts",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "fillOpacity": 9,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "title": "Linux resource usage · optional",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 30,
+          "type": "timeseries",
+          "title": "Memory-mapped files",
+          "description": "File-backed mappings, all virtual memory areas including anonymous regions and the Linux limit per process. Each file can occupy multiple areas. The alert compares all areas to the limit.",
+          "gridPos": {
+            "x": 0,
+            "y": 57,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "vm_mmapped_files{job=\"open-vlogs\",instance=~\"$instance\"}",
+              "legendFormat": "{{instance}} · File-backed areas",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "open_vlogs_process_mapped_areas{job=\"open-vlogs\",instance=~\"$instance\"}",
+              "legendFormat": "{{instance}} · All areas",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "vm_max_map_count{job=\"open-vlogs\",instance=~\"$instance\"}",
+              "legendFormat": "{{instance}} · vm.max_map_count",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "fillOpacity": 9,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 31,
+          "type": "timeseries",
+          "title": "CPU pressure and throttling",
+          "description": "Seconds per second. CPU pressure measures runnable tasks waiting for CPU. Quota throttling accumulates across the cgroup and can exceed one second per second. Host and cgroup values can be shared across instances. Missing controller data leaves gaps.",
+          "gridPos": {
+            "x": 8,
+            "y": 57,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "rate(process_cgroup_cpu_throttled_seconds_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval])",
+              "legendFormat": "{{instance}} · Quota throttled",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "rate(process_pressure_cpu_waiting_seconds_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval])",
+              "legendFormat": "{{instance}} · Cgroup waiting",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "rate(process_pressure_cpu_stalled_seconds_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval])",
+              "legendFormat": "{{instance}} · Cgroup stalled",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "rate(open_vlogs_host_pressure_cpu_waiting_seconds_total{job=\"open-vlogs\",instance=~\"$instance\"}[$__rate_interval])",
+              "legendFormat": "{{instance}} · Host waiting",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "fillOpacity": 9,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "id": 32,
+          "type": "timeseries",
+          "title": "Process memory",
+          "description": "Resident and anonymous resident bytes from Linux process status. Virtual size includes address space without resident physical pages. Anonymous memory is part of the resident total.",
+          "gridPos": {
+            "x": 16,
+            "y": 57,
+            "w": 8,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "open-vlogs-metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "process_resident_memory_bytes{job=\"open-vlogs\",instance=~\"$instance\"}",
+              "legendFormat": "{{instance}} · Resident",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "process_resident_memory_anon_bytes{job=\"open-vlogs\",instance=~\"$instance\"}",
+              "legendFormat": "{{instance}} · Anonymous resident",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "open-vlogs-metrics"
+              },
+              "editorMode": "code",
+              "expr": "process_virtual_memory_bytes{job=\"open-vlogs\",instance=~\"$instance\"}",
+              "legendFormat": "{{instance}} · Virtual",
+              "instant": false,
+              "range": true,
+              "format": "time_series"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "fillOpacity": 9,
+                "lineWidth": 2,
+                "showPoints": "never",
+                "spanNulls": false,
+                "axisBorderShow": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

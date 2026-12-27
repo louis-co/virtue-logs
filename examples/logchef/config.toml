@@ -1,0 +1,20 @@
+# Local development only. Keep the two bootstrap secrets in the environment.
+[server]
+host = "127.0.0.1"
+port = 8125
+frontend_url = "http://127.0.0.1:8125"
+secure_cookie = false
+check_updates = false
+
+[sqlite]
+path = "logchef.db"
+
+[auth]
+admin_emails = ["operator@example.invalid"]
+
+[auth.local]
+enabled = true
+admin_email = "operator@example.invalid"
+
+[provisioning]
+file = "provisioning.toml"

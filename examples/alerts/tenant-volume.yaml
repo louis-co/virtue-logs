@@ -1,0 +1,21 @@
+groups:
+  - name: regional-errors
+    type: vlogs
+    interval: 1m
+    headers:
+      - "AccountID: 8"
+      - "ProjectID: 2"
+    labels:
+      tenant: "8:2"
+    rules:
+      - alert: RegionalErrorBurst
+        expr: >-
+          level:=error service:* region:*
+          | stats by (region, service) count() errors
+          | filter errors:>=3
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.service }} emitted {{ $value }} errors in {{ $labels.region }}'
+      - record: region_service:errors:count1m
+        expr: 'level:=error service:* region:* | stats by (region, service) count() errors'

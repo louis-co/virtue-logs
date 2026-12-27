@@ -1,0 +1,33 @@
+groups:
+  - name: service-health
+    type: vlogs
+    interval: 15s
+    limit: 500
+    headers:
+      - "AccountID: 0"
+      - "ProjectID: 0"
+    labels:
+      tenant: "0:0"
+    rules:
+      - alert: ServiceErrorRatioHigh
+        expr: >-
+          _time:5m service:* | stats by (service)
+          count() if (level:=error) failed, count() total
+          | math (failed / total) * 100 as failed_percentage
+          | filter total:>=4 failed_percentage:>10
+          | fields service, failed_percentage
+        for: 30s
+        keep_firing_for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.service }} has {{ printf "%.1f" $value }}% errors'
+          description: 'More than 10% of events failed over five minutes, with at least four events.'
+      - record: service:events:count5m
+        expr: '_time:5m service:* | stats by (service) count() events'
+      - record: service:error_percent:5m
+        expr: >-
+          _time:5m service:* | stats by (service)
+          count() if (level:=error) failed, count() total
+          | math (failed / total) * 100 as failed_percentage
+          | fields service, failed_percentage

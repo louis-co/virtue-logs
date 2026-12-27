@@ -1,0 +1,11 @@
+  out:
+    type: splunk_hec_logs
+    inputs: [decoded]
+    endpoint: "@BASE@"
+    default_token: "${LOCAL_MARKER}"
+    endpoint_target: event
+    encoding:
+      codec: json
+    compression: gzip
+    batch:
+      timeout_secs: 1

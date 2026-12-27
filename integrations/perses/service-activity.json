@@ -1,0 +1,600 @@
+{
+  "kind": "Dashboard",
+  "metadata": {
+    "project": "open-vlogs",
+    "name": "service-activity"
+  },
+  "spec": {
+    "display": {
+      "name": "Service activity",
+      "description": "Compare service traffic and failures. Use the event list to inspect individual records and trace IDs."
+    },
+    "duration": "1h",
+    "refreshInterval": "30s",
+    "variables": [
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "service",
+          "display": {
+            "name": "Service"
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "defaultValue": "$__all",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "VictoriaLogsFieldValuesVariable",
+            "spec": {
+              "datasource": {
+                "kind": "VictoriaLogsDatasource",
+                "name": "open-vlogs"
+              },
+              "field": "service",
+              "query": "*"
+            }
+          }
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "region",
+          "display": {
+            "name": "Region"
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "defaultValue": "$__all",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "VictoriaLogsFieldValuesVariable",
+            "spec": {
+              "datasource": {
+                "kind": "VictoriaLogsDatasource",
+                "name": "open-vlogs"
+              },
+              "field": "region",
+              "query": "*"
+            }
+          }
+        }
+      },
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "severity",
+          "display": {
+            "name": "Event list level"
+          },
+          "allowAllValue": true,
+          "allowMultiple": true,
+          "defaultValue": "$__all",
+          "sort": "alphabetical-asc",
+          "plugin": {
+            "kind": "VictoriaLogsFieldValuesVariable",
+            "spec": {
+              "datasource": {
+                "kind": "VictoriaLogsDatasource",
+                "name": "open-vlogs"
+              },
+              "field": "level",
+              "query": "*"
+            }
+          }
+        }
+      }
+    ],
+    "panels": {
+      "events": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Events",
+            "description": "All selected events across the time range."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "sum",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0,
+                "shortValues": true
+              },
+              "legendMode": "off",
+              "thresholds": {
+                "mode": "absolute",
+                "defaultColor": "#30A491",
+                "steps": []
+              },
+              "sparkline": {
+                "color": "#30A491",
+                "width": 1.8
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) | stats count() events"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "errors": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Errors",
+            "description": "Events where level equals error."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "sum",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0,
+                "shortValues": true
+              },
+              "legendMode": "off",
+              "thresholds": {
+                "mode": "absolute",
+                "defaultColor": "#EE6274",
+                "steps": []
+              },
+              "sparkline": {
+                "color": "#EE6274",
+                "width": 1.8
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) | stats count() if (level:=error) errors"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "warnings": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Warnings",
+            "description": "Events where level equals warn."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "sum",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0,
+                "shortValues": true
+              },
+              "legendMode": "off",
+              "thresholds": {
+                "mode": "absolute",
+                "defaultColor": "#E6A23C",
+                "steps": []
+              },
+              "sparkline": {
+                "color": "#E6A23C",
+                "width": 1.8
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) | stats count() if (level:=warn) warnings"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "slow": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Over 500 ms",
+            "description": "Events where duration_ms exceeds 500."
+          },
+          "plugin": {
+            "kind": "StatChart",
+            "spec": {
+              "calculation": "sum",
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0,
+                "shortValues": true
+              },
+              "legendMode": "off",
+              "thresholds": {
+                "mode": "absolute",
+                "defaultColor": "#8E82DB",
+                "steps": []
+              },
+              "sparkline": {
+                "color": "#8E82DB",
+                "width": 1.8
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) | stats count() if (duration_ms:>500) slow"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "errorTrend": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Errors over time",
+            "description": "Number of errors in each interval."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "visual": {
+                "display": "bar",
+                "lineWidth": 2,
+                "areaOpacity": 0.8,
+                "connectNulls": false,
+                "showPoints": "auto",
+                "pointRadius": 3
+              },
+              "yAxis": {
+                "show": true,
+                "min": 0,
+                "label": "Errors",
+                "format": {
+                  "unit": "decimal"
+                }
+              },
+              "querySettings": [
+                {
+                  "queryIndex": 0,
+                  "colorMode": "fixed",
+                  "colorValue": "#EE6274"
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) | stats count() if (level:=error) errors"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "leaders": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Top services",
+            "description": "Ten busiest services by event count across the selected time range."
+          },
+          "plugin": {
+            "kind": "BarChart",
+            "spec": {
+              "calculation": "sum",
+              "sort": "desc",
+              "mode": "value",
+              "orientation": "horizontal",
+              "groupBy": [
+                "service"
+              ],
+              "format": {
+                "unit": "decimal",
+                "decimalPlaces": 0,
+                "shortValues": true
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) service:in(service:in(${service:doublequote}) region:in(${region:doublequote}) | top 10 by (service) | fields service) | stats by (service) count() events"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "volume": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Event volume by service",
+            "description": "Number of events in each interval."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "visual": {
+                "display": "line",
+                "lineWidth": 2,
+                "areaOpacity": 0.12,
+                "connectNulls": false,
+                "showPoints": "always",
+                "pointRadius": 3
+              },
+              "yAxis": {
+                "show": true,
+                "min": 0,
+                "label": "Events",
+                "format": {
+                  "unit": "decimal"
+                }
+              },
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) | stats by (service) count() events"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "latency": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "95th percentile duration",
+            "description": "P95 of populated duration_ms values by service, in milliseconds."
+          },
+          "plugin": {
+            "kind": "TimeSeriesChart",
+            "spec": {
+              "visual": {
+                "display": "line",
+                "lineWidth": 2,
+                "areaOpacity": 0.12,
+                "connectNulls": false,
+                "showPoints": "always",
+                "pointRadius": 3
+              },
+              "yAxis": {
+                "show": true,
+                "min": 0,
+                "label": "Milliseconds",
+                "format": {
+                  "unit": "decimal"
+                }
+              },
+              "legend": {
+                "position": "bottom"
+              }
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsTimeSeriesQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) duration_ms:>=0 | stats by (service) quantile(0.95,duration_ms) p95"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "logs": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Latest events",
+            "description": "Expand a row for its full field list, including host and trace_id. Use Event list level to restrict this panel."
+          },
+          "plugin": {
+            "kind": "LogsTable",
+            "spec": {
+              "allowWrap": true,
+              "enableDetails": true,
+              "showTime": true
+            }
+          },
+          "queries": [
+            {
+              "kind": "LogQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "VictoriaLogsLogQuery",
+                  "spec": {
+                    "datasource": {
+                      "kind": "VictoriaLogsDatasource",
+                      "name": "open-vlogs"
+                    },
+                    "query": "service:in(${service:doublequote}) region:in(${region:doublequote}) level:in(${severity:doublequote}) | sort by (_time desc) | limit 250"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/events"
+              }
+            },
+            {
+              "x": 6,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/errors"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/warnings"
+              }
+            },
+            {
+              "x": 18,
+              "y": 0,
+              "width": 6,
+              "height": 4,
+              "content": {
+                "$ref": "#/spec/panels/slow"
+              }
+            },
+            {
+              "x": 0,
+              "y": 4,
+              "width": 15,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/errorTrend"
+              }
+            },
+            {
+              "x": 15,
+              "y": 4,
+              "width": 9,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/leaders"
+              }
+            },
+            {
+              "x": 0,
+              "y": 12,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/volume"
+              }
+            },
+            {
+              "x": 12,
+              "y": 12,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/latency"
+              }
+            },
+            {
+              "x": 0,
+              "y": 20,
+              "width": 24,
+              "height": 14,
+              "content": {
+                "$ref": "#/spec/panels/logs"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

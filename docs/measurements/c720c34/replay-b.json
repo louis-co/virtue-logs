@@ -1,0 +1,620 @@
+{
+    "input": {
+        "verified_generator_revision": "7f1a6921b2abcc82b14ca98f4bb24ad0abe6a732",
+        "input_sha256": "3f950a5daa88588482e271d7b50fbadc5a11d3028a4c2dc8321d42b995109ae9",
+        "input_bytes": 4450904254,
+        "query_app": "musteringdive-4"
+    },
+    "schema": "open-vlogs-upstream-v1",
+    "os": "darwin",
+    "arch": "arm64",
+    "go": "go1.26.12",
+    "config": {
+        "query_runs": 21,
+        "rows": 4800000,
+        "batch": 2000,
+        "offered_rows_per_second": 0,
+        "writers": 32,
+        "gomaxprocs": 8,
+        "seed": 1,
+        "first_event": "2024-01-02T00:00:00.000123Z",
+        "event_spacing_ns": 1000000,
+        "include_buffered": false,
+        "reference_first": true,
+        "min_free_bytes": 3221225472
+    },
+    "arms": [
+        {
+            "target": {
+                "label": "victorialogs",
+                "durability": "reference-default",
+                "version": "victoria-logs-20261225-122015-tags-v1.57.0-0-g0df6f2010a",
+                "sha256": "626b0b9ca94e4023d09569acb014ee21b6ec1e96dc3a62bdbddc72e4154d17fd"
+            },
+            "writes": {
+                "batches": 2400,
+                "ack_rows": 4800000,
+                "input_bytes": 4450904254,
+                "ordered_batch_sha256": "b9aeb1ead4dd3752db3df472f6054105a23c7715a2c716c71dcc4ce33a98326d",
+                "producer_buffer_bytes": 196608000,
+                "started_utc": "2026-12-26T04:22:53.489278Z",
+                "prewarm_ms": 8.236,
+                "ack_ms": 11891.809,
+                "ack_rows_per_second": 403639.174,
+                "flush_ms": 0.177,
+                "through_flush_rows_per_second": 403633.164,
+                "through_shutdown_ms": 14603.029,
+                "through_shutdown_rows_per_second": 328698.927,
+                "batch_ms": {
+                    "p50": 151.61,
+                    "p95": 243.011,
+                    "p99": 279.443,
+                    "max": 360.574
+                },
+                "generator_stalls": 0,
+                "aggregate_generator_wait_ms": 0,
+                "ack_rows_by_second": [
+                    522000,
+                    458000,
+                    392000,
+                    420000,
+                    426000,
+                    396000,
+                    404000,
+                    374000,
+                    362000,
+                    368000,
+                    350000,
+                    328000
+                ]
+            },
+            "during_ingest": {
+                "samples": 59,
+                "peak_inflight": {
+                    "files": 874,
+                    "data_bytes": 648822983,
+                    "allocated_bytes": 744300544,
+                    "other_files": 852,
+                    "other_bytes": 648818514,
+                    "wal_files": 0,
+                    "wal_bytes": 0,
+                    "tmp_files": 0,
+                    "tmp_bytes": 0,
+                    "metadata_files": 22,
+                    "metadata_bytes": 4469
+                },
+                "peak_inflight_other_bytes": 648818514,
+                "peak_inflight_wal_bytes": 0,
+                "peak_inflight_tmp_bytes": 0,
+                "min_free_disk_bytes": 71947345920,
+                "free_space_guard_tripped": false
+            },
+            "after_shutdown": {
+                "files": 968,
+                "data_bytes": 596912050,
+                "allocated_bytes": 684974080,
+                "other_files": 944,
+                "other_bytes": 596907055,
+                "wal_files": 0,
+                "wal_bytes": 0,
+                "tmp_files": 0,
+                "tmp_bytes": 0,
+                "metadata_files": 24,
+                "metadata_bytes": 4995,
+                "bytes_per_row": 124.357,
+                "compression_ratio": 7.45655
+            },
+            "ingest_process": {
+                "user_cpu_ms": 89569.247,
+                "system_cpu_ms": 2727.715,
+                "peak_rss_bytes": 1253965824
+            },
+            "verification_process": {
+                "user_cpu_ms": 18212.75,
+                "system_cpu_ms": 1336.453,
+                "peak_rss_bytes": 409272320
+            },
+            "queries": {
+                "app_errors": {
+                    "first_ms": 4.592,
+                    "warm_ms": {
+                        "p50": 4.534,
+                        "p95": 4.726,
+                        "p99": 4.752,
+                        "max": 4.752
+                    },
+                    "samples_ms": [
+                        4.479,
+                        4.58,
+                        4.528,
+                        4.504,
+                        4.752,
+                        4.534,
+                        4.555,
+                        4.405,
+                        4.672,
+                        4.553,
+                        4.61,
+                        4.633,
+                        4.726,
+                        4.485,
+                        4.71,
+                        4.459,
+                        4.484,
+                        4.428,
+                        4.466,
+                        4.408,
+                        4.648
+                    ],
+                    "rows": 1
+                },
+                "common_token": {
+                    "first_ms": 52.675,
+                    "warm_ms": {
+                        "p50": 52.613,
+                        "p95": 55.438,
+                        "p99": 58.87,
+                        "max": 58.87
+                    },
+                    "samples_ms": [
+                        53.944,
+                        52.613,
+                        52.912,
+                        51.31,
+                        52.757,
+                        55.438,
+                        52.418,
+                        53.331,
+                        51.229,
+                        51.796,
+                        58.87,
+                        55.2,
+                        52.418,
+                        52.252,
+                        51.403,
+                        52.425,
+                        50.835,
+                        52.784,
+                        50.912,
+                        53.062,
+                        52.976
+                    ],
+                    "rows": 100
+                },
+                "errors_by_app": {
+                    "first_ms": 18.554,
+                    "warm_ms": {
+                        "p50": 16.551,
+                        "p95": 18.084,
+                        "p99": 18.483,
+                        "max": 18.483
+                    },
+                    "samples_ms": [
+                        16.96,
+                        16.742,
+                        16.907,
+                        16.945,
+                        16.506,
+                        16.551,
+                        16.483,
+                        16.267,
+                        17.31,
+                        16.295,
+                        18.084,
+                        18.483,
+                        16.606,
+                        16.047,
+                        16.215,
+                        16.5,
+                        16.835,
+                        16.412,
+                        16.169,
+                        16.425,
+                        16.659
+                    ],
+                    "rows": 40
+                },
+                "needle": {
+                    "first_ms": 15.756,
+                    "warm_ms": {
+                        "p50": 13.965,
+                        "p95": 15.241,
+                        "p99": 15.304,
+                        "max": 15.304
+                    },
+                    "samples_ms": [
+                        14.389,
+                        13.984,
+                        14.273,
+                        14.28,
+                        14.1,
+                        13.529,
+                        14.287,
+                        13.999,
+                        13.811,
+                        13.873,
+                        15.304,
+                        15.241,
+                        14.016,
+                        13.581,
+                        13.965,
+                        13.724,
+                        13.785,
+                        13.554,
+                        13.612,
+                        13.906,
+                        13.866
+                    ],
+                    "rows": 0
+                },
+                "recent_errors": {
+                    "first_ms": 29.009,
+                    "warm_ms": {
+                        "p50": 22.675,
+                        "p95": 25.116,
+                        "p99": 25.415,
+                        "max": 25.415
+                    },
+                    "samples_ms": [
+                        22.554,
+                        22.605,
+                        22.819,
+                        23.383,
+                        22.082,
+                        22.484,
+                        22.906,
+                        22.29,
+                        22.67,
+                        23.523,
+                        25.116,
+                        25.415,
+                        22.901,
+                        22.574,
+                        22.15,
+                        22.642,
+                        22.681,
+                        22.829,
+                        24.175,
+                        22.473,
+                        22.675
+                    ],
+                    "rows": 100
+                },
+                "time_buckets": {
+                    "first_ms": 22.133,
+                    "warm_ms": {
+                        "p50": 22.151,
+                        "p95": 24.063,
+                        "p99": 24.115,
+                        "max": 24.115
+                    },
+                    "samples_ms": [
+                        22.151,
+                        22.041,
+                        22.267,
+                        21.425,
+                        20.623,
+                        22.178,
+                        22.11,
+                        22.123,
+                        22.414,
+                        22.202,
+                        24.115,
+                        22.244,
+                        22.356,
+                        24.063,
+                        21.122,
+                        21.819,
+                        23.537,
+                        21.824,
+                        21.972,
+                        22.477,
+                        21.465
+                    ],
+                    "rows": 60
+                }
+            },
+            "after_restart": {
+                "unique_timestamps": 4800000,
+                "streams": 5000,
+                "verified_time_buckets": 60,
+                "bucket_width": "1m",
+                "full_rows_checked": 5,
+                "audit_ms": 1737.305
+            }
+        },
+        {
+            "target": {
+                "label": "open-vlogs-sync",
+                "durability": "sync",
+                "version": "open-vlogs 0.1.0+c720c34fcdfc",
+                "sha256": "dc71d5c806a997c7d843a25b6c896027985acbb5878ab3171abd2972942b5fb1"
+            },
+            "writes": {
+                "batches": 2400,
+                "ack_rows": 4800000,
+                "input_bytes": 4450904254,
+                "ordered_batch_sha256": "b9aeb1ead4dd3752db3df472f6054105a23c7715a2c716c71dcc4ce33a98326d",
+                "producer_buffer_bytes": 196608000,
+                "started_utc": "2026-12-26T04:23:13.098317Z",
+                "prewarm_ms": 29.265,
+                "ack_ms": 4239.235,
+                "ack_rows_per_second": 1132279.818,
+                "flush_ms": 52.848,
+                "through_flush_rows_per_second": 1118338.047,
+                "through_shutdown_ms": 4294.757,
+                "through_shutdown_rows_per_second": 1117641.737,
+                "batch_ms": {
+                    "p50": 52.613,
+                    "p95": 78.917,
+                    "p99": 85.094,
+                    "max": 95.178
+                },
+                "generator_stalls": 0,
+                "aggregate_generator_wait_ms": 0,
+                "ack_rows_by_second": [
+                    1026000,
+                    1114000,
+                    1224000,
+                    1154000,
+                    282000
+                ]
+            },
+            "during_ingest": {
+                "samples": 18,
+                "peak_inflight": {
+                    "files": 30,
+                    "data_bytes": 250848445,
+                    "allocated_bytes": 250908672,
+                    "other_files": 27,
+                    "other_bytes": 219144900,
+                    "wal_files": 1,
+                    "wal_bytes": 31702922,
+                    "tmp_files": 0,
+                    "tmp_bytes": 0,
+                    "metadata_files": 2,
+                    "metadata_bytes": 623
+                },
+                "peak_inflight_other_bytes": 219144900,
+                "peak_inflight_wal_bytes": 56758502,
+                "peak_inflight_tmp_bytes": 7036726,
+                "min_free_disk_bytes": 72442118144,
+                "free_space_guard_tripped": false
+            },
+            "after_shutdown": {
+                "files": 24,
+                "data_bytes": 220713039,
+                "allocated_bytes": 220762112,
+                "other_files": 21,
+                "other_bytes": 220712545,
+                "wal_files": 1,
+                "wal_bytes": 0,
+                "tmp_files": 0,
+                "tmp_bytes": 0,
+                "metadata_files": 2,
+                "metadata_bytes": 494,
+                "bytes_per_row": 45.982,
+                "compression_ratio": 20.16602
+            },
+            "ingest_process": {
+                "user_cpu_ms": 18713.243,
+                "system_cpu_ms": 1292.547,
+                "peak_rss_bytes": 228818944
+            },
+            "verification_process": {
+                "user_cpu_ms": 2418.217,
+                "system_cpu_ms": 248.3,
+                "peak_rss_bytes": 159694848
+            },
+            "queries": {
+                "app_errors": {
+                    "first_ms": 2.108,
+                    "warm_ms": {
+                        "p50": 0.794,
+                        "p95": 0.907,
+                        "p99": 0.929,
+                        "max": 0.929
+                    },
+                    "samples_ms": [
+                        0.811,
+                        0.769,
+                        0.906,
+                        0.883,
+                        0.673,
+                        0.82,
+                        0.872,
+                        0.749,
+                        0.784,
+                        0.828,
+                        0.667,
+                        0.907,
+                        0.725,
+                        0.929,
+                        0.783,
+                        0.892,
+                        0.794,
+                        0.659,
+                        0.748,
+                        0.893,
+                        0.667
+                    ],
+                    "rows": 1
+                },
+                "common_token": {
+                    "first_ms": 9.59,
+                    "warm_ms": {
+                        "p50": 2.852,
+                        "p95": 3.656,
+                        "p99": 4.024,
+                        "max": 4.024
+                    },
+                    "samples_ms": [
+                        4.024,
+                        2.852,
+                        2.848,
+                        3.127,
+                        2.96,
+                        2.817,
+                        3.656,
+                        2.997,
+                        2.783,
+                        2.696,
+                        2.75,
+                        2.735,
+                        3.433,
+                        2.713,
+                        2.712,
+                        3.626,
+                        2.955,
+                        2.661,
+                        2.873,
+                        3.479,
+                        2.707
+                    ],
+                    "rows": 100
+                },
+                "errors_by_app": {
+                    "first_ms": 15.709,
+                    "warm_ms": {
+                        "p50": 2.507,
+                        "p95": 2.844,
+                        "p99": 2.895,
+                        "max": 2.895
+                    },
+                    "samples_ms": [
+                        2.895,
+                        2.527,
+                        2.844,
+                        2.507,
+                        2.419,
+                        2.455,
+                        2.573,
+                        2.462,
+                        2.478,
+                        2.497,
+                        2.488,
+                        2.565,
+                        2.588,
+                        2.453,
+                        2.43,
+                        2.661,
+                        2.421,
+                        2.45,
+                        2.541,
+                        2.601,
+                        2.538
+                    ],
+                    "rows": 40
+                },
+                "needle": {
+                    "first_ms": 2.502,
+                    "warm_ms": {
+                        "p50": 0.445,
+                        "p95": 0.533,
+                        "p99": 1.208,
+                        "max": 1.208
+                    },
+                    "samples_ms": [
+                        1.208,
+                        0.491,
+                        0.533,
+                        0.456,
+                        0.45,
+                        0.456,
+                        0.443,
+                        0.394,
+                        0.494,
+                        0.367,
+                        0.47,
+                        0.365,
+                        0.402,
+                        0.469,
+                        0.396,
+                        0.387,
+                        0.397,
+                        0.454,
+                        0.379,
+                        0.445,
+                        0.409
+                    ],
+                    "rows": 0
+                },
+                "recent_errors": {
+                    "first_ms": 11.437,
+                    "warm_ms": {
+                        "p50": 2.283,
+                        "p95": 3.275,
+                        "p99": 4.922,
+                        "max": 4.922
+                    },
+                    "samples_ms": [
+                        4.922,
+                        3.275,
+                        2.615,
+                        3.137,
+                        2.126,
+                        2.2,
+                        2.212,
+                        2.341,
+                        2.224,
+                        3.018,
+                        2.283,
+                        2.151,
+                        2.295,
+                        2.231,
+                        2.35,
+                        2.145,
+                        2.352,
+                        2.235,
+                        2.111,
+                        2.307,
+                        2.127
+                    ],
+                    "rows": 100
+                },
+                "time_buckets": {
+                    "first_ms": 8.43,
+                    "warm_ms": {
+                        "p50": 0.591,
+                        "p95": 0.788,
+                        "p99": 7.148,
+                        "max": 7.148
+                    },
+                    "samples_ms": [
+                        7.148,
+                        0.788,
+                        0.707,
+                        0.581,
+                        0.598,
+                        0.766,
+                        0.626,
+                        0.549,
+                        0.564,
+                        0.565,
+                        0.562,
+                        0.663,
+                        0.531,
+                        0.678,
+                        0.591,
+                        0.653,
+                        0.521,
+                        0.59,
+                        0.589,
+                        0.761,
+                        0.564
+                    ],
+                    "rows": 60
+                }
+            },
+            "after_restart": {
+                "unique_timestamps": 4800000,
+                "streams": 5000,
+                "verified_time_buckets": 60,
+                "bucket_width": "1m",
+                "full_rows_checked": 5,
+                "audit_ms": 2213.439
+            }
+        }
+    ],
+    "valid": true
+}

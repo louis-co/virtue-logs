@@ -1,0 +1,22 @@
+{{- define "ov.access" -}}
+{{- $admin := dict "admin" true "token_file" "/etc/open-vlogs/tokens/admin" -}}
+admin.json: {{ list $admin | toJson | quote }}
+{{- if .Values.agent.enabled }}
+{{- $account := .Values.agent.tenant.account | int64 -}}
+{{- $project := .Values.agent.tenant.project | int64 -}}
+{{- $tenant := dict "account_id" $account "project_id" $project -}}
+{{- $writer := dict "write" true "token_file" "/etc/open-vlogs/tokens/agent" "tenant" $tenant }}
+ingest.json: {{ list $admin $writer | toJson | quote }}
+{{- end }}
+{{- end -}}
+{{- if .Values.security.tokenSecret }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ov.name" . }}-access
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "ov.labels" (dict "root" . "role" "access") | nindent 4 }}
+data:
+  {{- include "ov.access" . | nindent 2 }}
+{{- end }}

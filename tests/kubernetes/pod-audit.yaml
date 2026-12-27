@@ -1,0 +1,8 @@
+apiVersion: audit.k8s.io/v1
+kind: Policy
+rules:
+- level: Metadata
+  userGroups: ["system:serviceaccounts"]
+  verbs: ["list", "watch"]
+  resources: [{group: "", resources: ["pods"]}]
+- level: None

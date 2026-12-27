@@ -1,0 +1,10 @@
+api.enabled: false
+config.reload.automatic: false
+pipeline.ecs_compatibility: disabled
+pipeline.workers: 1
+pipeline.batch.size: 32
+queue.type: memory
+xpack.management.enabled: false
+xpack.monitoring.enabled: false
+xpack.geoip.downloader.enabled: false
+log.level: warn

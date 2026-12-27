@@ -1,0 +1,328 @@
+rule_files:
+  - ../../examples/monitoring/rules.yml
+evaluation_interval: 30s
+tests:
+  - name: Failed target recovers and an unrelated endpoint cannot look healthy
+    interval: 1m
+    input_series:
+      - series: 'up{job="open-vlogs",instance="db-a"}'
+        values: '0x3 1x4'
+      - series: 'open_vlogs_build_info{job="open-vlogs",instance="db-a",version="test"}'
+        values: '1x8'
+      - series: 'up{job="open-vlogs",instance="wrong-endpoint"}'
+        values: '1x8'
+      - series: 'up{job="unrelated",instance="another-job"}'
+        values: '0x8'
+    alert_rule_test:
+      - alertname: OpenVLogsTargetDown
+        eval_time: 1m
+        exp_alerts: []
+      - alertname: OpenVLogsTargetDown
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"db-a","severity":"critical"}
+            exp_annotations:
+              summary: "Cannot scrape db-a"
+              action: "Check the Prometheus target error, /health and access to /metrics."
+      - alertname: OpenVLogsTargetDown
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: OpenVLogsUnexpectedTarget
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: OpenVLogsUnexpectedTarget
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"wrong-endpoint","severity":"warning"}
+            exp_annotations:
+              summary: "Missing Open VLogs identity on wrong-endpoint"
+              action: "Verify the scrape path, binary version and metric relabeling."
+      - alertname: OpenVLogsTargetsMissing
+        eval_time: 5m
+        exp_alerts: []
+  - name: Service discovery removes every target
+    interval: 1m
+    input_series:
+      - series: 'up{job="other",instance="unrelated"}'
+        values: '1x7'
+    alert_rule_test:
+      - alertname: OpenVLogsTargetsMissing
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: OpenVLogsTargetsMissing
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","severity":"warning"}
+            exp_annotations:
+              summary: "No Open VLogs targets discovered"
+              action: "Check the scrape job and service discovery filters."
+  - name: Disk thresholds suppress unknown capacity and avoid double paging on read-only nodes
+    interval: 1m
+    input_series:
+      - series: 'vl_free_disk_space_bytes{job="open-vlogs",instance="busy"}'
+        values: '9x15 10x1'
+      - series: 'vl_total_disk_space_bytes{job="open-vlogs",instance="busy"}'
+        values: '100x17'
+      - series: 'vl_storage_is_read_only{job="open-vlogs",instance="busy"}'
+        values: '0x17'
+      - series: 'vl_free_disk_space_bytes{job="open-vlogs",instance="blocked"}'
+        values: '2x17'
+      - series: 'vl_total_disk_space_bytes{job="open-vlogs",instance="blocked"}'
+        values: '100x17'
+      - series: 'vl_storage_is_read_only{job="open-vlogs",instance="blocked"}'
+        values: '1x15 0x1'
+      - series: 'vl_free_disk_space_bytes{job="open-vlogs",instance="unknown"}'
+        values: '0x17'
+      - series: 'vl_total_disk_space_bytes{job="open-vlogs",instance="unknown"}'
+        values: '0x17'
+      - series: 'vl_storage_is_read_only{job="open-vlogs",instance="unknown"}'
+        values: '0x17'
+      - series: 'vl_storage_failed_flushes_total{job="open-vlogs",instance="busy"}'
+        values: '3 3 4 4 0x9'
+    alert_rule_test:
+      - alertname: OpenVLogsReadOnly
+        eval_time: 1m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"blocked","severity":"critical"}
+            exp_annotations:
+              summary: "Local writes blocked on blocked"
+              action: "Check available disk space and the minimum free-space setting. Restore headroom before retrying."
+      - alertname: OpenVLogsReadOnly
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: OpenVLogsLowDisk
+        eval_time: 14m
+        exp_alerts: []
+      - alertname: OpenVLogsLowDisk
+        eval_time: 15m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"busy","severity":"warning"}
+            exp_annotations:
+              summary: "Less than 10% disk space free on busy"
+              action: "Check filesystem use, retention and snapshot hard links. Allow space for compaction."
+      - alertname: OpenVLogsLowDisk
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: OpenVLogsFlushFailures
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"busy","severity":"critical"}
+            exp_annotations:
+              summary: "Storage flush failed on busy"
+              action: "Inspect filesystem errors, pending rows and WAL growth before restarting."
+      - alertname: OpenVLogsFlushFailures
+        eval_time: 7m
+        exp_alerts: []
+  - name: Dropped rows and admission queues ignore intentional debug records and counter resets
+    interval: 1m
+    input_series:
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-a",reason="invalid",type="jsonline"}'
+        values: '0 2x9'
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-a",reason="debug",type="jsonline"}'
+        values: '0 2x9'
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-a",reason="write_error",type="jsonline"}'
+        values: '0 2x9'
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-a",reason="too_small_timestamp"}'
+        values: '0 2x9'
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-a",reason="too_big_timestamp"}'
+        values: '0 2x9'
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-a",reason="too_many_fields"}'
+        values: '0 2x9'
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-a",reason="invalid",type="otlp"}'
+        values: '0 1x9'
+      - series: 'vl_rows_dropped_total{job="open-vlogs",instance="db-b",reason="invalid",type="jsonline"}'
+        values: '5 0x9'
+      - series: 'vm_concurrent_insert_limit_timeout_total{job="open-vlogs",instance="db-a"}'
+        values: '0 1x9'
+      - series: 'vl_concurrent_select_limit_timeout_total{job="open-vlogs",instance="db-b"}'
+        values: '0 2x9'
+    alert_rule_test:
+      - alertname: OpenVLogsRejectedRows
+        eval_time: 1m
+        exp_alerts: []
+      - alertname: OpenVLogsRejectedRows
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"db-a","reason":"invalid","severity":"warning"}
+            exp_annotations:
+              summary: "Rejected rows on db-a (invalid)"
+              action: "Check timestamps, retention and field mapping. For invalid input also check line sizes."
+          - exp_labels: {"job":"open-vlogs","instance":"db-a","reason":"too_small_timestamp","severity":"warning"}
+            exp_annotations:
+              summary: "Rejected rows on db-a (too_small_timestamp)"
+              action: "Check timestamps, retention and field mapping. For invalid input also check line sizes."
+          - exp_labels: {"job":"open-vlogs","instance":"db-a","reason":"too_big_timestamp","severity":"warning"}
+            exp_annotations:
+              summary: "Rejected rows on db-a (too_big_timestamp)"
+              action: "Check timestamps, retention and field mapping. For invalid input also check line sizes."
+          - exp_labels: {"job":"open-vlogs","instance":"db-a","reason":"too_many_fields","severity":"warning"}
+            exp_annotations:
+              summary: "Rejected rows on db-a (too_many_fields)"
+              action: "Check timestamps, retention and field mapping. For invalid input also check line sizes."
+      - alertname: OpenVLogsRejectedRows
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: OpenVLogsWriteErrors
+        eval_time: 1m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"db-a","reason":"write_error","type":"jsonline","severity":"critical"}
+            exp_annotations:
+              summary: "Write failures for jsonline on db-a"
+              action: "Check receiver responses and storage availability. Verify sender retry queues."
+      - alertname: OpenVLogsWriteErrors
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: OpenVLogsQueueTimeouts
+        eval_time: 1m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"db-a","severity":"warning"}
+            exp_annotations:
+              summary: "Admission timeout on db-a"
+              action: "Compare insert and select queues with capacity. Inspect slow queries and storage latency."
+          - exp_labels: {"job":"open-vlogs","instance":"db-b","severity":"warning"}
+            exp_annotations:
+              summary: "Admission timeout on db-b"
+              action: "Compare insert and select queues with capacity. Inspect slow queries and storage latency."
+      - alertname: OpenVLogsQueueTimeouts
+        eval_time: 6m
+        exp_alerts: []
+  - name: Only sustained high-volume query errors trigger a rate alert
+    interval: 1m
+    input_series:
+      - series: 'vl_select_requests_total{job="open-vlogs",instance="busy"}'
+        values: '0+12x15'
+      - series: 'vl_select_errors_total{job="open-vlogs",instance="busy"}'
+        values: '0+1x9 9x5'
+      - series: 'vl_select_requests_total{job="open-vlogs",instance="quiet"}'
+        values: '0+1x15'
+      - series: 'vl_select_errors_total{job="open-vlogs",instance="quiet"}'
+        values: '0+1x9 9x5'
+      - series: 'vl_select_requests_total{job="open-vlogs",instance="exactly-five-percent"}'
+        values: '0+20x15'
+      - series: 'vl_select_errors_total{job="open-vlogs",instance="exactly-five-percent"}'
+        values: '0+1x9 9x5'
+    alert_rule_test:
+      - alertname: OpenVLogsQueryErrorRate
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: OpenVLogsQueryErrorRate
+        eval_time: 9m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"busy","severity":"warning"}
+            exp_annotations:
+              summary: "More than 5% of queries failed on busy"
+              action: "Inspect query errors, timeouts and memory limits. Invalid client queries also count."
+      - alertname: OpenVLogsQueryErrorRate
+        eval_time: 14m
+        exp_alerts: []
+  - name: Router failures must be recent on the matching node and rule errors must persist
+    interval: 1m
+    input_series:
+      - series: 'open_vlogs_select_partial_total{job="open-vlogs",instance="router"}'
+        values: '0 1x9'
+      - series: 'open_vlogs_rules_failed{job="open-vlogs",instance="router"}'
+        values: '1x5 0x2'
+      - series: 'open_vlogs_node_state{job="open-vlogs",instance="router",node="0",state="unavailable"}'
+        values: '1x9'
+      - series: 'open_vlogs_node_failures_total{job="open-vlogs",instance="router",node="0"}'
+        values: '0 3x8'
+      - series: 'open_vlogs_node_state{job="open-vlogs",instance="router",node="1",state="unavailable"}'
+        values: '1x9'
+      - series: 'open_vlogs_node_failures_total{job="open-vlogs",instance="router",node="1"}'
+        values: '7x9'
+      - series: 'open_vlogs_node_state{job="open-vlogs",instance="router",node="2",state="reachable"}'
+        values: '1x9'
+      - series: 'open_vlogs_node_failures_total{job="open-vlogs",instance="router",node="2"}'
+        values: '0 9x8'
+    alert_rule_test:
+      - alertname: OpenVLogsPartialResults
+        eval_time: 1m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"router","severity":"warning"}
+            exp_annotations:
+              summary: "Partial query results on router"
+              action: "Check the storage nodes. Rerun affected queries after recovery."
+      - alertname: OpenVLogsPartialResults
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: OpenVLogsStorageNodeUnavailable
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"router","node":"0","state":"unavailable","severity":"critical"}
+            exp_annotations:
+              summary: "Storage node 0 unavailable from router"
+              action: "Match the zero-based node index to the router configuration. Check connectivity and write rerouting."
+      - alertname: OpenVLogsStorageNodeUnavailable
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: OpenVLogsRuleErrors
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: OpenVLogsRuleErrors
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"router","severity":"warning"}
+            exp_annotations:
+              summary: "Log rule evaluation errors on router"
+              action: "Inspect rule status, tenant access and LogsQL expressions on this process."
+      - alertname: OpenVLogsRuleErrors
+        eval_time: 6m
+        exp_alerts: []
+  - name: Mapping headroom includes anonymous memory and requires a known positive host limit
+    interval: 1m
+    input_series:
+      - series: 'open_vlogs_process_mapped_areas{job="open-vlogs",instance="store"}'
+        values: '61x5 60x2'
+      - series: 'vm_mmapped_files{job="open-vlogs",instance="store"}'
+        values: '30x8'
+      - series: 'vm_max_map_count{job="open-vlogs",instance="store"}'
+        values: '100x8'
+      - series: 'open_vlogs_process_mapped_areas{job="open-vlogs",instance="unknown"}'
+        values: '32000x8'
+      - series: 'open_vlogs_process_mapped_areas{job="open-vlogs",instance="zero"}'
+        values: '32000x8'
+      - series: 'vm_max_map_count{job="open-vlogs",instance="zero"}'
+        values: '0x8'
+      - series: 'open_vlogs_process_mapped_areas{job="another",instance="other"}'
+        values: '100x8'
+      - series: 'vm_max_map_count{job="another",instance="other"}'
+        values: '100x8'
+    alert_rule_test:
+      - alertname: OpenVLogsProcessNearMaxMapCount
+        eval_time: 4m30s
+        exp_alerts: []
+      - alertname: OpenVLogsProcessNearMaxMapCount
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"store","severity":"warning"}
+            exp_annotations:
+              summary: "Over 60% of the mapping limit used on store"
+              action: "Compare file-backed and total mappings. Check for growth before reviewing the host vm.max_map_count setting."
+      - alertname: OpenVLogsProcessNearMaxMapCount
+        eval_time: 6m
+        exp_alerts: []
+  - name: Persistent cgroup CPU throttling fires while host-only pressure and small counter resets remain quiet
+    interval: 1m
+    input_series:
+      - series: 'process_cgroup_cpu_throttled_seconds_total{job="open-vlogs",instance="limited"}'
+        values: '0+12x8 96x7'
+      - series: 'open_vlogs_host_pressure_cpu_waiting_seconds_total{job="open-vlogs",instance="busy-host"}'
+        values: '0+30x16'
+      - series: 'process_cgroup_cpu_throttled_seconds_total{job="open-vlogs",instance="reset"}'
+        values: '100+2x4 0+2x11'
+      - series: 'process_cgroup_cpu_throttled_seconds_total{job="another",instance="other"}'
+        values: '0+30x16'
+    alert_rule_test:
+      - alertname: OpenVLogsCPUThrottled
+        eval_time: 5m
+        exp_alerts: []
+      - alertname: OpenVLogsCPUThrottled
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: {"job":"open-vlogs","instance":"limited","severity":"warning"}
+            exp_annotations:
+              summary: "Sustained CPU quota throttling on limited"
+              action: "Compare cgroup CPU pressure, host pressure and request queues. Review the CPU quota and other workloads in this cgroup."
+      - alertname: OpenVLogsCPUThrottled
+        eval_time: 13m
+        exp_alerts: []

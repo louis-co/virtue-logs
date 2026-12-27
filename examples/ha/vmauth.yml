@@ -1,0 +1,33 @@
+# Supply bare host:port pairs and independent, YAML-safe tokens via the environment.
+# Plain HTTP is for isolated loopback only. Keep vmauth's internal listener private.
+users:
+  - bearer_token: "%{HA_CLIENT_72}"
+    url_map:
+      - src_paths: ["/select/logsql/query"]
+        url_prefix: ["http://%{HA_SELECT_A}", "http://%{HA_SELECT_B}"]
+        load_balancing_policy: first_available
+        retry_status_codes: [502, 503]
+        headers:
+          - "Authorization: Bearer %{HA_READER_72}"
+          - "AccountID: 7"
+          - "ProjectID: 2"
+  - bearer_token: "%{HA_CLIENT_73}"
+    url_map:
+      - src_paths: ["/select/logsql/query"]
+        url_prefix: ["http://%{HA_SELECT_A}", "http://%{HA_SELECT_B}"]
+        load_balancing_policy: first_available
+        retry_status_codes: [502, 503]
+        headers:
+          - "Authorization: Bearer %{HA_READER_73}"
+          - "AccountID: 7"
+          - "ProjectID: 3"
+  - bearer_token: "%{HA_CLIENT_82}"
+    url_map:
+      - src_paths: ["/select/logsql/query"]
+        url_prefix: ["http://%{HA_SELECT_A}", "http://%{HA_SELECT_B}"]
+        load_balancing_policy: first_available
+        retry_status_codes: [502, 503]
+        headers:
+          - "Authorization: Bearer %{HA_READER_82}"
+          - "AccountID: 8"
+          - "ProjectID: 2"

@@ -1,0 +1,54 @@
+#!/bin/sh
+# PID 1 in a disposable initramfs only.
+[ "$$" = 1 ] && [ -e /virtio_blk.ko ] || exit 1
+export PATH=/bin HOME=/tmp TZ=UTC GOMAXPROCS=2
+/bin/busybox --install -s /bin
+mount -t devtmpfs devtmpfs /dev
+exec </dev/hvc0 >/dev/hvc0 2>&1
+set -eu
+trap 'echo LAB_FAILED; poweroff -f' EXIT
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+for arg in $(cat /proc/cmdline); do
+    case "$arg" in
+        node=*) node=${arg#*=} ;;
+        phase=*) phase=${arg#*=} ;;
+        epoch=*) epoch=${arg#*=} ;;
+        volume=*) volume=${arg#*=} ;;
+    esac
+done
+hostname "lab-$node"
+echo "BOOT $node $phase $(uname -r) $(cat /proc/sys/kernel/random/boot_id)"
+for mod in virtio-rng virtio_blk failover net_failover virtio_net; do
+    insmod "/$mod.ko"
+done
+ip link set lo up
+ip addr add "192.0.2.$node/24" dev eth0
+ip link set eth0 up
+ip route
+if ip route | grep -q "^default"; then exit 1; fi
+case "$phase" in
+    new|replacement) /bin/mke2fs -q -t ext4 -F -L "$volume" /dev/vda ;;
+esac
+mount -t ext4 /dev/vda /data
+case "$phase" in
+    new|replacement) echo "$volume" >/data/identity; sync ;;
+esac
+[ "$(cat /data/identity)" = "$volume" ]
+echo "DISK $volume $(grep ' /data ' /proc/mounts)"
+case "$node" in
+    1)
+        ovagent -httpListenAddr=127.0.0.1:9429 -tmpDataPath=/data/queue \
+            -remoteWrite.url=http://192.0.2.2:9428/insert/jsonline \
+            -remoteWrite.url=http://192.0.2.3:9428/insert/jsonline \
+            -remoteWrite.sendTimeout=2s -remoteWrite.retryMaxTime=2s &
+        LAB_GUEST=relay driver "$phase" "$epoch"
+        echo LAB_DONE
+        ;;
+    2|3)
+        open-vlogs -httpListenAddr="192.0.2.$node:9428" \
+            -storageDataPath=/data/store -storage.durability=sync
+        exit 1
+        ;;
+esac
+sleep 180

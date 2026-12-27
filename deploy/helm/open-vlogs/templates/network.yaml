@@ -1,0 +1,46 @@
+{{- $v := .Values -}}
+{{- if $v.networkPolicy.enabled -}}
+{{- $roles := list "single" -}}
+{{- if eq $v.mode "cluster" }}{{ $roles = list "storage" "insert" "select" }}{{ end -}}
+{{- if $v.agent.enabled }}{{ $roles = append $roles "agent" }}{{ end -}}
+{{- range $role := $roles -}}
+{{- $ctx := dict "root" $ "role" $role -}}
+{{- $local := and (eq $role "agent") (eq $v.agent.mode "daemonset") -}}
+{{- $peers := list -}}
+{{- if eq $role "storage" -}}
+  {{- range $source := list "insert" "select" -}}
+    {{- $labels := include "ov.selector" (dict "root" $ "role" $source) | fromYaml -}}
+    {{- $peers = append $peers (dict "podSelector" (dict "matchLabels" $labels)) -}}
+  {{- end -}}
+{{- else if not $local -}}
+  {{- $peers = $v.networkPolicy.clients -}}
+  {{- if and $v.agent.enabled (or (eq $role "single") (eq $role "insert")) -}}
+    {{- $labels := include "ov.selector" (dict "root" $ "role" "agent") | fromYaml -}}
+    {{- $peers = append $peers (dict "podSelector" (dict "matchLabels" $labels)) -}}
+  {{- end -}}
+{{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "ov.roleName" $ctx }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "ov.labels" $ctx | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "ov.selector" $ctx | nindent 6 }}
+  policyTypes: ["Ingress"]
+  {{- if $peers }}
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: {{ if eq $role "agent" }}9429{{ else }}9428{{ end }}
+      from:
+        {{- toYaml $peers | nindent 8 }}
+  {{- else }}
+  ingress: []
+  {{- end }}
+{{- end }}
+{{- end }}

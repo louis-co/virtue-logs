@@ -1,0 +1,101 @@
+# Local tags must be loaded on every eligible node. For a registry, supply
+# repositories, tags or immutable digests and an appropriate pull policy.
+mode: single
+image:
+  repository: open-vlogs
+  tag: local
+  digest: ""
+  pullPolicy: Never
+imagePullSecrets: []
+nodeSelector: {}
+tolerations: []
+
+storage:
+  size: 20Gi
+  # Empty uses the default StorageClass. A dash requests a classless volume.
+  storageClassName: ""
+  retentionPeriod: 7d
+  minFreeBytes: 512MiB
+  goMemoryLimit: 768MiB
+  resources:
+    requests: {cpu: 250m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}
+
+query:
+  maxMemoryPerQuery: 96MiB
+  maxConcurrentRequests: 3
+
+cluster:
+  # Each storage ordinal is a distinct shard. Never shrink this set until
+  # every retained row on the retiring shards has been migrated or expired.
+  storageReplicas: 2
+  insertReplicas: 1
+  selectReplicas: 1
+  # Separate eviction budgets for insert and select. Leave room for one
+  # eviction in each role. Storage ordinals are not interchangeable.
+  podDisruptionBudget:
+    enabled: false
+    minAvailable: 1
+  goMemoryLimit: 512MiB
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: "1", memory: 768Mi}
+
+networkPolicy:
+  enabled: true
+  # Clients in this release's namespace can reach the public services.
+  # Set to [] to allow only the chart's own agent to submit logs.
+  clients:
+    - podSelector: {}
+
+security:
+  # Names of pre-existing Secrets only. See docs/deployment.md for SANs.
+  # tlsSecret requires tls.crt, tls.key and ca.crt.
+  tlsSecret: ""
+  # tokenSecret requires admin and, when the agent is enabled, agent.
+  # Bearer authentication requires TLS. The agent token is write-only.
+  tokenSecret: ""
+  # Positive whole seconds, minutes or hours. Used only with tokenSecret.
+  authReloadInterval: 10s
+
+agent:
+  enabled: false
+  mode: receiver
+  image:
+    repository: ovagent
+    tag: local
+    digest: ""
+    pullPolicy: Never
+  goMemoryLimit: 384MiB
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  queueBytes: 256MiB
+  # The write-only credential is bound to this tenant when auth is enabled.
+  tenant:
+    account: 0
+    project: 0
+  receiver:
+    replicas: 1
+    podDisruptionBudget:
+      enabled: false
+      minAvailable: 1
+    size: 2Gi
+    storageClassName: ""
+  daemonset:
+    # Pre-provision the state directory on each node for UID 65532.
+    logsPath: /var/log/pods
+    statePath: /var/lib/open-vlogs/ovagent
+    # Only for pod log links into Docker. Mount the existing containers
+    # directory read-only at the same path, e.g. /var/lib/docker/containers.
+    dockerRoot: ""
+    # On first startup with no saved positions, start at the ends of existing pod logs.
+    skipExisting: false
+    excludeFilter: ""
+    # Opt in only when allowed to list pod metadata across the cluster.
+    discovery: false
+    # Requires discovery and adds watch on pods to the service account.
+    watch: false
+    # Additional RBAC for exclusion filters. Neither option forwards these fields.
+    namespaceMetadata: false  # list namespaces
+    nodeMetadata: false       # get nodes

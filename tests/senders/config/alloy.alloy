@@ -1,0 +1,16 @@
+logging {
+  level = "warn"
+}
+
+loki.source.file "orders" {
+  targets = [{ "__path__" = "@LOG@", "service" = "checkout" }]
+  forward_to = [loki.write.loopback.receiver]
+}
+
+loki.write "loopback" {
+  endpoint {
+    url = "@BASE@/insert/loki/api/v1/push?_msg_field=message&_stream_fields=service"
+    tenant_id = "71:@PROJECT@"
+    batch_wait = "300ms"
+  }
+}

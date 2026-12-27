@@ -1,0 +1,146 @@
+# These are PromQL rules for Prometheus, independent of the LogsQL rule engine.
+groups:
+  - name: open-vlogs.health
+    rules:
+      - alert: OpenVLogsTargetDown
+        expr: up{job="open-vlogs"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cannot scrape {{ $labels.instance }}"
+          action: "Check the Prometheus target error, /health and access to /metrics."
+      - alert: OpenVLogsTargetsMissing
+        expr: absent(up{job="open-vlogs"})
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No Open VLogs targets discovered"
+          action: "Check the scrape job and service discovery filters."
+      - alert: OpenVLogsUnexpectedTarget
+        expr: |
+          up{job="open-vlogs"} == 1
+            unless on (job, instance) open_vlogs_build_info{job="open-vlogs"}
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Missing Open VLogs identity on {{ $labels.instance }}"
+          action: "Verify the scrape path, binary version and metric relabeling."
+      - alert: OpenVLogsProcessNearMaxMapCount
+        expr: |
+          open_vlogs_process_mapped_areas{job="open-vlogs"}
+            / (vm_max_map_count{job="open-vlogs"} > 0) > 0.60
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Over 60% of the mapping limit used on {{ $labels.instance }}"
+          action: "Compare file-backed and total mappings. Check for growth before reviewing the host vm.max_map_count setting."
+      - alert: OpenVLogsCPUThrottled
+        expr: rate(process_cgroup_cpu_throttled_seconds_total{job="open-vlogs"}[5m]) > 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sustained CPU quota throttling on {{ $labels.instance }}"
+          action: "Compare cgroup CPU pressure, host pressure and request queues. Review the CPU quota and other workloads in this cgroup."
+
+  - name: open-vlogs.storage
+    rules:
+      - alert: OpenVLogsReadOnly
+        expr: vl_storage_is_read_only{job="open-vlogs"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Local writes blocked on {{ $labels.instance }}"
+          action: "Check available disk space and the minimum free-space setting. Restore headroom before retrying."
+      - alert: OpenVLogsLowDisk
+        expr: |
+          vl_free_disk_space_bytes{job="open-vlogs"}
+            / (vl_total_disk_space_bytes{job="open-vlogs"} > 0) < 0.10
+          unless (vl_storage_is_read_only{job="open-vlogs"} == 1)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Less than 10% disk space free on {{ $labels.instance }}"
+          action: "Check filesystem use, retention and snapshot hard links. Allow space for compaction."
+      - alert: OpenVLogsFlushFailures
+        expr: increase(vl_storage_failed_flushes_total{job="open-vlogs"}[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Storage flush failed on {{ $labels.instance }}"
+          action: "Inspect filesystem errors, pending rows and WAL growth before restarting."
+
+  - name: open-vlogs.traffic
+    rules:
+      - alert: OpenVLogsWriteErrors
+        expr: increase(vl_rows_dropped_total{job="open-vlogs",reason="write_error"}[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Write failures for {{ $labels.type }} on {{ $labels.instance }}"
+          action: "Check receiver responses and storage availability. Verify sender retry queues."
+      - alert: OpenVLogsRejectedRows
+        expr: |
+          sum by (job, instance, reason) (
+            increase(vl_rows_dropped_total{job="open-vlogs",reason=~"invalid|too_small_timestamp|too_big_timestamp|too_many_fields"}[5m])
+          ) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Rejected rows on {{ $labels.instance }} ({{ $labels.reason }})"
+          action: "Check timestamps, retention and field mapping. For invalid input also check line sizes."
+      - alert: OpenVLogsQueueTimeouts
+        expr: |
+          increase(vm_concurrent_insert_limit_timeout_total{job="open-vlogs"}[5m]) > 0
+          or increase(vl_concurrent_select_limit_timeout_total{job="open-vlogs"}[5m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Admission timeout on {{ $labels.instance }}"
+          action: "Compare insert and select queues with capacity. Inspect slow queries and storage latency."
+      - alert: OpenVLogsQueryErrorRate
+        expr: |
+          increase(vl_select_errors_total{job="open-vlogs"}[5m])
+            / (increase(vl_select_requests_total{job="open-vlogs"}[5m]) >= 30) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of queries failed on {{ $labels.instance }}"
+          action: "Inspect query errors, timeouts and memory limits. Invalid client queries also count."
+
+  - name: open-vlogs.optional
+    rules:
+      - alert: OpenVLogsPartialResults
+        expr: increase(open_vlogs_select_partial_total{job="open-vlogs"}[5m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Partial query results on {{ $labels.instance }}"
+          action: "Check the storage nodes. Rerun affected queries after recovery."
+      - alert: OpenVLogsStorageNodeUnavailable
+        expr: |
+          open_vlogs_node_state{job="open-vlogs",state="unavailable"} == 1
+          and on (job, instance, node)
+            increase(open_vlogs_node_failures_total{job="open-vlogs"}[5m]) >= 2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Storage node {{ $labels.node }} unavailable from {{ $labels.instance }}"
+          action: "Match the zero-based node index to the router configuration. Check connectivity and write rerouting."
+      - alert: OpenVLogsRuleErrors
+        expr: open_vlogs_rules_failed{job="open-vlogs"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Log rule evaluation errors on {{ $labels.instance }}"
+          action: "Inspect rule status, tenant access and LogsQL expressions on this process."

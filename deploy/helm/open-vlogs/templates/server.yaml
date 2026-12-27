@@ -1,0 +1,136 @@
+{{- $v := .Values -}}
+{{- $roles := list "single" -}}
+{{- if eq $v.mode "cluster" }}{{ $roles = list "storage" "insert" "select" }}{{ end -}}
+{{- range $role := $roles }}
+{{- $ctx := dict "root" $ "role" $role -}}
+{{- $persistent := or (eq $role "single") (eq $role "storage") -}}
+{{- $budget := ternary $v.storage $v.cluster $persistent -}}
+{{- $agentWrite := and $v.agent.enabled (or (eq $role "single") (eq $role "insert")) -}}
+{{- $policy := ternary "ingest.json" "admin.json" $agentWrite -}}
+{{- $replicas := 1 -}}
+{{- if ne $role "single" }}{{ $replicas = index $v.cluster (printf "%sReplicas" $role) }}{{ end }}
+---
+apiVersion: apps/v1
+kind: {{ if $persistent }}StatefulSet{{ else }}Deployment{{ end }}
+metadata:
+  name: {{ include "ov.roleName" $ctx }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "ov.labels" $ctx | nindent 4 }}
+spec:
+  replicas: {{ $replicas }}
+  {{- if $persistent }}
+  serviceName: {{ include "ov.name" $ }}-peer
+  podManagementPolicy: Parallel
+  volumeClaimTemplates:
+    {{- include "ov.claim" $v.storage | nindent 4 }}
+  {{- else }}
+  # Give EndpointSlice consumers time to learn about the new endpoint
+  # before replacing another frontend.
+  minReadySeconds: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "ov.selector" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ov.labels" $ctx | nindent 8 }}
+      {{- if $v.security.tokenSecret }}
+      annotations:
+        checksum/access: {{ include "ov.access" $ | sha256sum | quote }}
+      {{- end }}
+    spec:
+      {{- include "ov.pod" (dict "root" $ "discovery" false) | nindent 6 }}
+      containers:
+        - name: open-vlogs
+          image: {{ include "ov.image" $v.image | quote }}
+          imagePullPolicy: {{ $v.image.pullPolicy }}
+          {{- include "ov.container" $budget | nindent 10 }}
+          args:
+            - -httpListenAddr=:9428
+            - -demo.disable
+            {{- if not $persistent }}
+            # Serve requests still routed to terminating pods during propagation.
+            - -http.shutdownDelay=5s
+            {{- end }}
+            {{- if $persistent }}
+            - -storageDataPath=/data
+            - {{ printf "-retentionPeriod=%s" $v.storage.retentionPeriod | quote }}
+            - {{ printf "-storage.minFreeDiskSpaceBytes=%s" $v.storage.minFreeBytes | quote }}
+            {{- else }}
+            - {{ printf "-storageNode=%s" (include "ov.nodes" $) | quote }}
+            {{- if $v.security.tlsSecret }}
+            - -storageNode.tls
+            - -storageNode.tlsCAFile=/etc/open-vlogs/tls/ca.crt
+            {{- end }}
+            {{- if $v.security.tokenSecret }}
+            - -storageNode.bearerTokenFile=/etc/open-vlogs/tokens/admin
+            {{- end }}
+            {{- end }}
+            {{- if ne $role "storage" }}
+            - -internalinsert.disable
+            - -internalselect.disable
+            {{- end }}
+            {{- if eq $role "storage" }}
+            - -insert.disablePublic
+            - -select.disablePublic
+            {{- else if eq $role "insert" }}
+            - -select.disable
+            {{- else if eq $role "select" }}
+            - -insert.disable
+            {{- end }}
+            {{- if or (eq $role "single") (eq $role "select") }}
+            - {{ printf "-search.maxMemoryPerQuery=%s" $v.query.maxMemoryPerQuery | quote }}
+            - -search.maxConcurrentRequests={{ $v.query.maxConcurrentRequests }}
+            {{- end }}
+            {{- if $v.security.tlsSecret }}
+            {{- include "ov.tlsArgs" $ | nindent 12 }}
+            {{- end }}
+            {{- if $v.security.tokenSecret }}
+            - -auth.file=/etc/open-vlogs/access/{{ $policy }}
+            - -auth.reloadInterval={{ $v.security.authReloadInterval }}
+            {{- end }}
+          env:
+            - name: GOMEMLIMIT
+              value: {{ $budget.goMemoryLimit | quote }}
+          ports:
+            - name: http
+              containerPort: 9428
+          {{- include "ov.probes" (dict "tls" $v.security.tlsSecret "local" false) | nindent 10 }}
+          volumeMounts:
+            {{- include "ov.mounts" $ | nindent 12 }}
+            {{- if $persistent }}
+            - name: data
+              mountPath: /data
+            {{- end }}
+            {{- if $v.security.tokenSecret }}
+            - name: access
+              mountPath: /etc/open-vlogs/access
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- include "ov.tmpVolume" $ | nindent 8 }}
+        {{- if $v.security.tlsSecret }}
+        {{- $keys := list "tls.crt" "tls.key" }}
+        {{- if not $persistent }}{{ $keys = prepend $keys "ca.crt" }}{{ end }}
+        {{- include "ov.secret" (dict "volume" "tls" "secret" $v.security.tlsSecret "keys" $keys) | nindent 8 }}
+        {{- end }}
+        {{- if $v.security.tokenSecret }}
+        {{- $keys := list "admin" }}
+        {{- if $agentWrite }}{{ $keys = append $keys "agent" }}{{ end }}
+        {{- include "ov.secret" (dict "volume" "tokens" "secret" $v.security.tokenSecret "keys" $keys) | nindent 8 }}
+        - name: access
+          configMap:
+            name: {{ include "ov.name" $ }}-access
+            defaultMode: 0440
+            items:
+              - key: {{ $policy }}
+                path: {{ $policy }}
+        {{- end }}
+{{- end }}

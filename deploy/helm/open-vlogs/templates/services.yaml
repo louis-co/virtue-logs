@@ -1,0 +1,40 @@
+{{- $v := .Values -}}
+{{- $storage := ternary "storage" "single" (eq $v.mode "cluster") -}}
+{{- $names := list (dict "role" $storage "peer" true) -}}
+{{- if eq $v.mode "cluster" -}}
+{{- $names = append $names (dict "role" "insert") -}}
+{{- $names = append $names (dict "role" "select") -}}
+{{- else -}}
+{{- $names = append $names (dict "role" "single") -}}
+{{- end -}}
+{{- if and $v.agent.enabled (eq $v.agent.mode "receiver") -}}
+{{- $names = append $names (dict "role" "agent" "peer" true) -}}
+{{- $names = append $names (dict "role" "agent") -}}
+{{- end -}}
+{{- range $service := $names }}
+{{- $ctx := dict "root" $ "role" $service.role -}}
+{{- $name := include "ov.roleName" $ctx -}}
+{{- if $service.peer -}}
+{{- $name = printf "%s-peer" (include "ov.name" $) -}}
+{{- if eq $service.role "agent" }}{{ $name = printf "%s-agent-peer" (include "ov.name" $) }}{{ end -}}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "ov.labels" $ctx | nindent 4 }}
+spec:
+  type: ClusterIP
+  {{- if $service.peer }}
+  clusterIP: None
+  {{- end }}
+  ports:
+    - name: http
+      port: {{ if eq $service.role "agent" }}9429{{ else }}9428{{ end }}
+      targetPort: http
+  selector:
+    {{- include "ov.selector" $ctx | nindent 4 }}
+{{- end }}

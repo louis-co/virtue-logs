@@ -1,0 +1,36 @@
+{{- $v := .Values -}}
+{{- $roles := dict -}}
+{{- if $v.cluster.podDisruptionBudget.enabled -}}
+  {{- if ne $v.mode "cluster" -}}
+    {{- fail "cluster.podDisruptionBudget requires cluster mode" -}}
+  {{- end -}}
+  {{- range $role := list "insert" "select" -}}
+    {{- $replicas := index $v.cluster (printf "%sReplicas" $role) -}}
+    {{- $_ := set $roles $role (dict "count" $replicas "min" $v.cluster.podDisruptionBudget.minAvailable) -}}
+  {{- end -}}
+{{- end -}}
+{{- if $v.agent.receiver.podDisruptionBudget.enabled -}}
+  {{- if not (and $v.agent.enabled (eq $v.agent.mode "receiver")) -}}
+    {{- fail "agent.receiver.podDisruptionBudget requires an enabled receiver" -}}
+  {{- end -}}
+  {{- $_ := set $roles "agent" (dict "count" $v.agent.receiver.replicas "min" $v.agent.receiver.podDisruptionBudget.minAvailable) -}}
+{{- end -}}
+{{- range $role, $budget := $roles -}}
+{{- if ge (int $budget.min) (int $budget.count) -}}
+  {{- fail (printf "%s podDisruptionBudget.minAvailable must be lower than the replica count" $role) -}}
+{{- end -}}
+{{- $ctx := dict "root" $ "role" $role }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "ov.roleName" $ctx }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "ov.labels" $ctx | nindent 4 }}
+spec:
+  minAvailable: {{ $budget.min }}
+  selector:
+    matchLabels:
+      {{- include "ov.selector" $ctx | nindent 6 }}
+{{- end }}

@@ -1,0 +1,10 @@
+  out:
+    type: datadog_logs
+    inputs: [decoded]
+    endpoint: "@BASE@"
+    default_api_key: "${LOCAL_MARKER}"
+    healthcheck:
+      enabled: false
+    compression: gzip
+    batch:
+      timeout_secs: 1

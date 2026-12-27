@@ -1,0 +1,127 @@
+[
+  {
+    "name": "Fluent Bit json_lines",
+    "path": "/insert/jsonline?_stream_fields=stream&_msg_field=log&_time_field=date",
+    "headers": {"Content-Type":"application/x-ndjson","Content-Encoding":"gzip"},
+    "lines": [{"date":"2026-12-25T13:00:00.123456789+01:00","stream":"stdout","log":"cart loaded","kubernetes":{"pod_name":"checkout-3"},"elapsed_ms":12}],
+    "want": {"_time":"2026-12-25T12:00:00.123456789Z","_msg":"cart loaded","_stream":"{stream=\"stdout\"}","kubernetes.pod_name":"checkout-3","elapsed_ms":"12"}
+  },
+  {
+    "name": "Fluentd out_http",
+    "path": "/insert/jsonline",
+    "headers": {"Content-Type":"application/x-ndjson","VL-Msg-Field":"log","VL-Time-Field":"time","VL-Stream-Fields":"path","VL-Decolorize-Fields":"_msg"},
+    "lines": [{"log":"\u001b[33mqueue slow\u001b[0m","time":1798200000.000000001,"path":"/srv/worker.log","attempt":2}],
+    "want": {"_time":"2026-12-25T12:00:00.000000001Z","_msg":"queue slow","_stream":"{path=\"/srv/worker.log\"}","attempt":"2"}
+  },
+  {
+    "name": "Filebeat filestream",
+    "path": "/insert/elasticsearch/_bulk?_msg_field=message&_time_field=@timestamp&_stream_fields=host.name,log.file.path&ignore_fields=agent.*,log.offset",
+    "headers": {"Content-Type":"application/vnd.elasticsearch+x-ndjson; compatible-with=8","Content-Encoding":"gzip"},
+    "lines": [{"create":{"_index":"filebeat-8.15.1","pipeline":"access"}},{"@timestamp":"2026-12-25T12:00:00.500Z","message":"read queued","agent":{"type":"filebeat","version":"8.15.1"},"host":{"name":"node4"},"log":{"file":{"path":"/srv/app.log"},"offset":420},"ecs":{"version":"8.0.0"}}],
+    "want": {"_time":"2026-12-25T12:00:00.5Z","_msg":"read queued","_stream":"{host.name=\"node4\",log.file.path=\"/srv/app.log\"}","ecs.version":"8.0.0"},
+    "absent": ["agent.type","agent.version","log.offset","message","@timestamp","pipeline","_index"]
+  },
+  {
+    "name": "Logstash Elasticsearch output",
+    "path": "/insert/elasticsearch/_bulk?filter_path=errors,items.*.status&_msg_field=message&_time_field=@timestamp&_stream_fields=host.name,process.name",
+    "headers": {"Content-Type":"application/x-ndjson","Content-Encoding":"gzip"},
+    "lines": [{"index":{"_index":"logstash-2026.12.25"}},{"@timestamp":"2026-12-25T12:00:01Z","@version":"1","host":{"name":"build02"},"process":{"name":"deploy"},"message":"release done","tags":["release","manual"]}],
+    "want": {"_time":"2026-12-25T12:00:01Z","_msg":"release done","_stream":"{host.name=\"build02\",process.name=\"deploy\"}","tags":"[\"release\",\"manual\"]","@version":"1"}
+  },
+  {
+    "name": "Logstash HTTP output",
+    "path": "/insert/jsonline?_msg_field=message&_time_field=@timestamp&_stream_fields=host.ip,process.name",
+    "headers": {"Content-Type":"application/json"},
+    "lines": [{"message":"retry in 1s","@timestamp":"2026-12-25T12:00:01Z","host":{"ip":"192.0.2.4"},"process":{"name":"queue"}}],
+    "want": {"_time":"2026-12-25T12:00:01Z","_msg":"retry in 1s","_stream":"{host.ip=\"192.0.2.4\",process.name=\"queue\"}"}
+  },
+  {
+    "name": "Vector HTTP sink",
+    "path": "/insert/jsonline?_msg_field=message&_time_field=timestamp&_stream_fields=host,container_name",
+    "headers": {"Content-Type":"application/x-ndjson; charset=utf-8","Content-Encoding":"gzip"},
+    "lines": [{"message":"雪\nmultiline","timestamp":"2026-12-25T12:00:00Z","source_type":"docker_logs","stream":"stderr","host":"k8s1","container_name":"edge","label":{"app":"web"}}],
+    "want": {"_time":"2026-12-25T12:00:00Z","_msg":"雪\nmultiline","_stream":"{container_name=\"edge\",host=\"k8s1\"}","label.app":"web"}
+  },
+  {
+    "name": "Vector Elasticsearch v8",
+    "path": "/insert/elasticsearch/_bulk?_msg_field=message&_time_field=timestamp&_stream_fields=host,container_name",
+    "headers": {"Content-Type":"application/x-ndjson","Content-Encoding":"gzip"},
+    "lines": [{"index":{"_index":"vector-2026.12.25"}},{"message":"checkout slow","timestamp":"2026-12-25T12:00:02.000001Z","container_name":"checkout","host":"k8s2","sampled":false}],
+    "want": {"_time":"2026-12-25T12:00:02.000001Z","_msg":"checkout slow","_stream":"{container_name=\"checkout\",host=\"k8s2\"}","sampled":"false"}
+  },
+  {
+    "name": "Telegraf tail to Elasticsearch",
+    "path": "/insert/elasticsearch/_bulk",
+    "headers": {"Content-Type":"application/json","VL-Msg-Field":"tail.value","VL-Time-Field":"@timestamp","VL-Stream-Fields":"tag.log_source,tag.metric_type"},
+    "lines": [{"index":{"_index":"device_log-2026.12.25"}},{"@timestamp":"2026-12-25T12:00:00Z","tag":{"log_source":"telegraf","metric_type":"logs"},"tail":{"value":"disk online"}}],
+    "want": {"_time":"2026-12-25T12:00:00Z","_msg":"disk online","_stream":"{tag.log_source=\"telegraf\",tag.metric_type=\"logs\"}"}
+  },
+  {
+    "name": "Telegraf non-batched HTTP",
+    "path": "/insert/jsonline?_msg_field=fields.message,fields.value&_time_field=timestamp&_stream_fields=tags.log_source,tags.metric_type",
+    "headers": {"Content-Type":"application/json"},
+    "lines": [{"name":"docker_log","tags":{"log_source":"docker","metric_type":"logs"},"fields":{"message":"router up","container_id":"d53c"},"timestamp":1798200000}],
+    "want": {"_time":"2026-12-25T12:00:00Z","_msg":"router up","_stream":"{tags.log_source=\"docker\",tags.metric_type=\"logs\"}","fields.container_id":"d53c"}
+  },
+  {
+    "name": "OpenShift ClusterLogForwarder HTTP",
+    "path": "/insert/jsonline",
+    "headers": {"Content-Type":"application/x-ndjson","VL-Msg-Field":"msg,_msg,message","VL-Time-Field":"@timestamp","VL-Stream-Fields":"kubernetes.namespace_name,kubernetes.pod_name"},
+    "lines": [{"@timestamp":"2026-12-25T12:00:00Z","msg":"","message":"starting","kubernetes":{"namespace_name":"shop","pod_name":"api-7c98"},"log_type":"application"}],
+    "want": {"_time":"2026-12-25T12:00:00Z","_msg":"starting","_stream":"{kubernetes.namespace_name=\"shop\",kubernetes.pod_name=\"api-7c98\"}","log_type":"application"}
+  },
+  {
+    "name": "OpenShift ClusterLogForwarder bulk",
+    "path": "/insert/elasticsearch/_bulk",
+    "headers": {"Content-Type":"application/x-ndjson","VL-Msg-Field":"msg,_msg,message","VL-Time-Field":"@timestamp"},
+    "lines": [{"create":{"_index":"app"}},{"@timestamp":"2026-12-25T12:00:00Z","msg":"task complete","log_type":"application","kubernetes":{"pod_name":"api-2"}}],
+    "want": {"_time":"2026-12-25T12:00:00Z","_msg":"task complete","_stream":"{}","kubernetes.pod_name":"api-2"}
+  },
+  {
+    "name": "OpenTelemetry Collector Elasticsearch exporter",
+    "path": "/insert/elasticsearch/_bulk",
+    "headers": {"Content-Type":"application/x-ndjson","VL-Msg-Field":"Body","VL-Time-Field":"@timestamp","VL-Stream-Fields":"Resource.service.name"},
+    "lines": [{"create":{"_index":"logs-generic"}},{"@timestamp":"2026-12-25T12:00:00Z","Body":"quota exceeded","Resource":{"service.name":"worker"},"TraceId":"2233445566778899aabbccddeeff0011","SeverityText":"WARN"}],
+    "want": {"_time":"2026-12-25T12:00:00Z","_msg":"quota exceeded","_stream":"{Resource.service.name=\"worker\"}","TraceId":"2233445566778899aabbccddeeff0011","SeverityText":"WARN"}
+  },
+  {
+    "name": "journalctl JSON export",
+    "path": "/insert/jsonline?_msg_field=MESSAGE&_time_field=__REALTIME_TIMESTAMP&_stream_fields=_SYSTEMD_UNIT",
+    "headers": {"Content-Type":"application/x-www-form-urlencoded"},
+    "lines": [{"__REALTIME_TIMESTAMP":"1798200000123456","MESSAGE":"service started","_SYSTEMD_UNIT":"api.service","PRIORITY":"6"}],
+    "want": {"_time":"2026-12-25T12:00:00.123456Z","_msg":"service started","_stream":"{_SYSTEMD_UNIT=\"api.service\"}","PRIORITY":"6"}
+  },
+  {
+    "name": "vlagent JSON lines and query reimport",
+    "path": "/insert/jsonline",
+    "headers": {"Content-Type":"application/stream+json","Content-Encoding":"zstd"},
+    "lines": [{"_msg":"replayed","_time":"2026-12-25T12:00:00.123456789Z","_stream":"{hostname=\"host2\",file=\"/srv/worker.log\"}","_stream_id":"previous","file":"/srv/worker.log","hostname":"host2","tracking":9007199254740993}],
+    "want": {"_time":"2026-12-25T12:00:00.123456789Z","_msg":"replayed","_stream":"{file=\"/srv/worker.log\",hostname=\"host2\"}","tracking":"9007199254740993"}
+  },
+  {
+    "name": "Datadog Agent array",
+    "path": "/api/v2/logs",
+    "headers": {"Content-Type":"application/json","Content-Encoding":"gzip","VL-Stream-Fields":"hostname,service"},
+    "lines": [[{"message":"cache refresh","hostname":"edge4","service":"dns","ddsource":"go","ddtags":"env:test,canary","timestamp":1798200000123}]],
+    "want": {"_time":"2026-12-25T12:00:00.123Z","_msg":"cache refresh","_stream":"{hostname=\"edge4\",service=\"dns\"}","ddsource":"go","env":"test","canary":"no_label_value"},
+    "status": 202,
+    "response": "{}"
+  },
+  {
+    "name": "Datadog Lambda extension",
+    "path": "/insert/datadog/api/v2/logs",
+    "headers": {"Content-Type":"application/json","Content-Encoding":"gzip","DD-Message-Timestamp":"1798200000456"},
+    "lines": [[{"message":{"message":"handler finished","status":"info","lambda":{"request_id":"req2","cold":false,"duration":10.125}},"service":"function"}]],
+    "want": {"_time":"2026-12-25T12:00:00.456Z","_msg":"handler finished","_stream":"{}","status":"info","request_id":"req2","cold":"false","duration":"10.125"},
+    "status": 202,
+    "response": "{}"
+  },
+  {
+    "name": "Docker Splunk HEC driver",
+    "path": "/services/collector/event",
+    "headers": {"Content-Type":"application/json","Content-Encoding":"gzip"},
+    "lines": [{"time":1798200000.125,"host":"node9","source":"docker","sourcetype":"container","event":{"line":"started","source":"stdout","tag":"api"}}],
+    "want": {"_time":"2026-12-25T12:00:00.125Z","_msg":"started","_stream":"{host=\"node9\",source=\"docker\",sourcetype=\"container\"}","event.source":"stdout","event.tag":"api"},
+    "response": "{\"text\":\"Success\",\"code\":0}"
+  }
+]

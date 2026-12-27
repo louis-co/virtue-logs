@@ -1,0 +1,29 @@
+{{- if and .Values.security.tokenSecret (not .Values.security.tlsSecret) -}}
+{{- fail "security.tokenSecret requires security.tlsSecret" -}}
+{{- end -}}
+{{- $ds := .Values.agent.daemonset -}}
+{{- $local := and .Values.agent.enabled (eq .Values.agent.mode "daemonset") -}}
+{{- if and $ds.skipExisting (not $local) -}}
+{{- fail "agent.daemonset.skipExisting requires an enabled daemonset" -}}
+{{- end -}}
+{{- if and $ds.dockerRoot (not $local) -}}
+{{- fail "agent.daemonset.dockerRoot requires an enabled daemonset" -}}
+{{- end -}}
+{{- if and (or $ds.watch $ds.namespaceMetadata $ds.nodeMetadata) (not (and $local $ds.discovery)) -}}
+{{- fail "watch, namespaceMetadata and nodeMetadata require an enabled daemonset with agent.daemonset.discovery=true" -}}
+{{- end -}}
+{{- if $local -}}
+{{- if or (eq $ds.logsPath $ds.statePath) (hasPrefix (printf "%s/" $ds.logsPath) $ds.statePath) (hasPrefix (printf "%s/" $ds.statePath) $ds.logsPath) -}}
+{{- fail "agent.daemonset.statePath and logsPath must be separate, non-overlapping host directories" -}}
+{{- end -}}
+{{- with $ds.dockerRoot -}}
+{{- /* Absolute symlinks require the same path on the host and in the pod. */ -}}
+{{- $docker := printf "%s/" . -}}
+{{- range $path := list $ds.logsPath $ds.statePath "/var/log/pods" "/data" "/tmp" -}}
+{{- $other := printf "%s/" $path -}}
+{{- if or (hasPrefix $other $docker) (hasPrefix $docker $other) -}}
+{{- fail "agent.daemonset.dockerRoot must not overlap another host directory or container mount" -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}

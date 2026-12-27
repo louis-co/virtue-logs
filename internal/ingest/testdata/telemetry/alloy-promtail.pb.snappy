@@ -1,0 +1,12 @@
+üôS
+·
+I{app="cart", filename="/var/log/store, west/server.log",job="storefront"}§
+ÀèõĞ•šï:X{"_msg":"order submitted","status":201,"item":{"sku":"A-12"},"cart_id":9007199254740993},
+trace_id 000102030405060708090a0b0c0d0e0f
+user_idu-007@
+ÀèõĞ–šï:delayed receipt
+retry scheduled
+user_idu-008
+@
+{app="mail",job="store1
+-T—šï:receipt sent âœ“

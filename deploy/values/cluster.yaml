@@ -1,0 +1,8 @@
+mode: cluster
+cluster:
+  storageReplicas: 2
+  insertReplicas: 2
+  selectReplicas: 2
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1

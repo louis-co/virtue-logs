@@ -1,0 +1,3 @@
+interface:
+  display_name: "Open VLogs Investigation"
+  short_description: "Compare log volumes and trace a service incident"

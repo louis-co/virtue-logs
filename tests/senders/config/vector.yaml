@@ -1,0 +1,17 @@
+data_dir: "@DATA@"
+sources:
+  orders:
+    type: file
+    include: ["@LOG@"]
+    read_from: beginning
+transforms:
+  decoded:
+    type: remap
+    inputs: [orders]
+    source: |
+      . = merge!(., parse_json!(.message))
+      .host = "edge-lab"
+      del(.file)
+@NORMALIZE@
+sinks:
+@SINK@

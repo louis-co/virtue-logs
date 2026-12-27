@@ -1,0 +1,35 @@
+manage_sources = true
+manage_teams = true
+prune = false
+dry_run = false
+
+[[sources]]
+name = "Checkout production"
+source_type = "victorialogs"
+description = "Synthetic checkout events in Open VLogs"
+meta_ts_field = "_time"
+meta_severity_field = "level"
+
+[sources.connection]
+base_url = "http://127.0.0.1:9428"
+
+[sources.connection.auth]
+mode = "none"
+
+[sources.connection.tenant]
+account_id = "7"
+project_id = "42"
+
+[sources.connection.scope]
+query = '{service="checkout"} env:="prod"'
+
+# Enable this for the stream picker and newest-first windowed search.
+[sources.connection.optimizer]
+enabled = false
+max_window_seconds = 300
+concurrency = 2
+
+[[teams]]
+name = "Checkout operators"
+sources = ["Checkout production"]
+members = [{ email = "operator@example.invalid", role = "admin" }]

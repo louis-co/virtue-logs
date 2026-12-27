@@ -1,0 +1,39 @@
+# HELP open_vlogs_host_pressure_cpu_waiting_seconds_total Host time with at least one runnable task waiting for CPU, in seconds.
+# TYPE open_vlogs_host_pressure_cpu_waiting_seconds_total counter
+open_vlogs_host_pressure_cpu_waiting_seconds_total 4.5
+# HELP open_vlogs_process_mapped_areas Virtual memory areas in this process, including anonymous mappings.
+# TYPE open_vlogs_process_mapped_areas gauge
+open_vlogs_process_mapped_areas 4
+# HELP process_cgroup_cpu_throttled_seconds_total Accumulated CPU quota throttling time in this process's cgroup, in seconds.
+# TYPE process_cgroup_cpu_throttled_seconds_total counter
+process_cgroup_cpu_throttled_seconds_total 1.25
+# HELP process_memory_host_bytes Total physical memory reported in Linux MemTotal, in bytes.
+# TYPE process_memory_host_bytes gauge
+process_memory_host_bytes 4294967296
+# HELP process_num_threads Current thread count of this process.
+# TYPE process_num_threads gauge
+process_num_threads 9
+# HELP process_open_fds Open file descriptors observed while sampling this process.
+# TYPE process_open_fds gauge
+process_open_fds 3
+# HELP process_pressure_cpu_stalled_seconds_total Cgroup time with all non-idle tasks waiting for CPU, in seconds.
+# TYPE process_pressure_cpu_stalled_seconds_total counter
+process_pressure_cpu_stalled_seconds_total 0.0625
+# HELP process_pressure_cpu_waiting_seconds_total Cgroup time with at least one runnable task waiting for CPU, in seconds.
+# TYPE process_pressure_cpu_waiting_seconds_total counter
+process_pressure_cpu_waiting_seconds_total 0.75
+# HELP process_resident_memory_anon_bytes Anonymous resident memory of this process in bytes.
+# TYPE process_resident_memory_anon_bytes gauge
+process_resident_memory_anon_bytes 2097152
+# HELP process_resident_memory_bytes Resident memory of this process in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 3145728
+# HELP process_virtual_memory_bytes Virtual memory size of this process in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 8388608
+# HELP vm_max_map_count Linux per-process limit on virtual memory areas.
+# TYPE vm_max_map_count gauge
+vm_max_map_count 65530
+# HELP vm_mmapped_files File-backed mappings in this process, counting each mapped area separately.
+# TYPE vm_mmapped_files gauge
+vm_mmapped_files 2

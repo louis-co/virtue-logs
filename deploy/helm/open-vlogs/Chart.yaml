@@ -1,0 +1,7 @@
+apiVersion: v2
+name: open-vlogs
+description: Open VLogs storage, split ingestion and query services, and an optional durable log relay
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"

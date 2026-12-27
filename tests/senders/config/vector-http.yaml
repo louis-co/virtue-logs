@@ -1,0 +1,19 @@
+  out:
+    type: http
+    inputs: [decoded]
+    uri: "@BASE@/insert/jsonline"
+    method: post
+    compression: gzip
+    framing:
+      method: newline_delimited
+    encoding:
+      codec: json
+    batch:
+      timeout_secs: 1
+    request:
+      headers:
+        AccountID: "71"
+        ProjectID: "@PROJECT@"
+        VL-Msg-Field: message
+        VL-Time-Field: timestamp
+        VL-Stream-Fields: service

@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Virtue Logs vs VictoriaLogs — Technical Comparison & Feature Parity</title>
+<style>
+  :root {
+    --vl-fg: var(--foreground, #0f172a);
+    --vl-muted: var(--muted-foreground, #475569);
+    --vl-card: var(--card, #ffffff);
+    --vl-card-2: var(--secondary, #f1f5f9);
+    --vl-border: var(--border, #e2e8f0);
+    --vl-primary: var(--primary, #4f46e5);
+    --vl-primary-fg: var(--primary-foreground, #ffffff);
+    --vl-accent: var(--accent, #6366f1);
+    --vl-accent-bg: var(--accent-surface, rgba(79, 70, 229, 0.10));
+    --vl-success: var(--success, #16a34a);
+    --vl-success-bg: rgba(22, 163, 74, 0.12);
+    --vl-warn: var(--warning, #d97706);
+    --vl-warn-bg: var(--warning-surface, rgba(217, 119, 6, 0.13));
+    --vl-danger: var(--destructive, #dc2626);
+    --vl-danger-bg: var(--destructive-surface, rgba(220, 38, 38, 0.12));
+    --vl-info: var(--info, #0284c7);
+    --vl-info-bg: rgba(2, 132, 199, 0.12);
+    --vl-c1: var(--chart-1, #4f46e5);
+    --vl-c2: var(--muted-foreground, #64748b);
+    --vl-c3: var(--chart-3, #10b981);
+    --vl-c4: var(--chart-4, #f59e0b);
+    --vl-code-bg: var(--code-background, rgba(15, 23, 42, 0.06));
+    --vl-radius: var(--radius, 12px);
+    --vl-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif);
+    --vl-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --vl-fg: var(--foreground, #f1f5f9);
+      --vl-muted: var(--muted-foreground, #94a3b8);
+      --vl-card: var(--card, #111827);
+      --vl-card-2: var(--secondary, #1e293b);
+      --vl-border: var(--border, #283548);
+      --vl-primary: var(--primary, #818cf8);
+      --vl-primary-fg: var(--primary-foreground, #0f172a);
+      --vl-accent: var(--accent, #818cf8);
+      --vl-accent-bg: var(--accent-surface, rgba(129, 140, 248, 0.16));
+      --vl-success: var(--success, #4ade80);
+      --vl-success-bg: rgba(74, 222, 128, 0.14);
+      --vl-warn: var(--warning, #fbbf24);
+      --vl-warn-bg: var(--warning-surface, rgba(251, 191, 36, 0.14));
+      --vl-danger: var(--destructive, #f87171);
+      --vl-danger-bg: var(--destructive-surface, rgba(248, 113, 113, 0.14));
+      --vl-info: var(--info, #38bdf8);
+      --vl-info-bg: rgba(56, 189, 248, 0.14);
+      --vl-c1: var(--chart-1, #818cf8);
+      --vl-c2: var(--muted-foreground, #94a3b8);
+      --vl-c3: var(--chart-3, #34d399);
+      --vl-c4: var(--chart-4, #fbbf24);
+      --vl-code-bg: var(--code-background, rgba(255, 255, 255, 0.08));
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--vl-sans);
+    color: var(--vl-fg);
+    line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 4px 0 12px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--vl-border);
+    margin-bottom: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand-sub {
+    font-size: 12.5px;
+    color: var(--vl-muted);
+    margin-top: 2px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .pill-primary { background: var(--vl-accent-bg); color: var(--vl-primary); }
+  .pill-win { background: var(--vl-success-bg); color: var(--vl-success); }
+  .pill-diff { background: var(--vl-info-bg); color: var(--vl-info); }
+  .pill-warn { background: var(--vl-warn-bg); color: var(--vl-warn); }
+  .pill-danger { background: var(--vl-danger-bg); color: var(--vl-danger); }
+  .pill-neutral { background: var(--vl-card-2); color: var(--vl-muted); }
+
+  /* Tabs */
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--vl-border);
+    background: var(--vl-card);
+    color: var(--vl-muted);
+    font-family: var(--vl-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .tab-btn:hover {
+    color: var(--vl-fg);
+    border-color: var(--vl-primary);
+  }
+  .tab-btn.active {
+    background: var(--vl-primary);
+    color: var(--vl-primary-fg);
+    border-color: var(--vl-primary);
+  }
+  .tab-btn.all-btn {
+    margin-left: auto;
+    border-style: dashed;
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .show-all .panel { display: block; margin-bottom: 24px; }
+  .show-all .panel[data-tab="overview"] .overview-only-hint { display: none; }
+
+  /* Cards & Grids */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--vl-card);
+    border: 1px solid var(--vl-border);
+    border-radius: var(--vl-radius);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--vl-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-val {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .kpi-val.win { color: var(--vl-success); }
+  .kpi-val.primary { color: var(--vl-primary); }
+  .kpi-val.danger { color: var(--vl-danger); }
+  .kpi-note {
+    font-size: 11.5px;
+    color: var(--vl-muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card {
+    background: var(--vl-card);
+    border: 1px solid var(--vl-border);
+    border-radius: var(--vl-radius);
+    padding: 16px;
+  }
+  .card + .card { margin-top: 12px; }
+  .grid-2 .card + .card, .grid-3 .card + .card { margin-top: 0; }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 11px;
+  }
+  .sec-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .sec-sub {
+    font-size: 12px;
+    color: var(--vl-muted);
+    margin: -6px 0 12px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--vl-muted);
+    flex-wrap: wrap;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+  /* Bar Charts */
+  .bar-group { margin-bottom: 11px; }
+  .bar-group:last-child { margin-bottom: 0; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .bar-name { font-weight: 600; }
+  .bar-delta { font-size: 11px; font-weight: 700; }
+  .bar-delta.win { color: var(--vl-success); }
+  .bar-delta.loss { color: var(--vl-danger); }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 52px 1fr 68px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .bar-lbl {
+    font-size: 11px;
+    color: var(--vl-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .track {
+    height: 11px;
+    background: var(--vl-card-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .fill.vl { background: var(--vl-c1); min-width: 7px; }
+  .fill.ref { background: var(--vl-c2); opacity: 0.42; min-width: 7px; }
+  .fill.good { background: var(--vl-success); }
+  .fill.bad { background: var(--vl-danger); min-width: 7px; }
+  .meter-bar.zero {
+    background: var(--vl-danger-bg);
+    border: 1px solid rgba(220, 38, 38, 0.25);
+  }
+  .bar-num {
+    font-family: var(--vl-mono);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Durability visual matrix */
+  .dur-row {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--vl-border);
+    font-size: 12px;
+  }
+  .dur-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .dur-head {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--vl-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding-top: 0;
+  }
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .meter-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--vl-card-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter-val {
+    font-family: var(--vl-mono);
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 38px;
+    text-align: right;
+  }
+
+  /* Tables */
+  .tbl-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--vl-border);
+    vertical-align: top;
+  }
+  th {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--vl-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: 0; }
+  code {
+    font-family: var(--vl-mono);
+    font-size: 11px;
+    background: var(--vl-code-bg);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  /* Feature list cards */
+  .feat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .feat-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .ico {
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .ico-win { background: var(--vl-success-bg); color: var(--vl-success); }
+  .ico-diff { background: var(--vl-info-bg); color: var(--vl-info); }
+  .ico-warn { background: var(--vl-warn-bg); color: var(--vl-warn); }
+  .ico-bad { background: var(--vl-danger-bg); color: var(--vl-danger); }
+
+  /* Parity filter bar */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .f-chip {
+    appearance: none;
+    border: 1px solid var(--vl-border);
+    background: var(--vl-card-2);
+    color: var(--vl-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .f-chip.active {
+    background: var(--vl-primary);
+    color: var(--vl-primary-fg);
+    border-color: var(--vl-primary);
+  }
+
+  /* Callout banner */
+  .callout {
+    border-radius: var(--vl-radius);
+    padding: 12px 14px;
+    border: 1px solid var(--vl-border);
+    font-size: 12.5px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .callout-warn {
+    background: var(--vl-warn-bg);
+    border-color: rgba(217, 119, 6, 0.30);
+  }
+  .callout-win {
+    background: var(--vl-success-bg);
+    border-color: rgba(22, 163, 74, 0.30);
+  }
+
+  /* Drawback cards */
+  .drawback-card {
+    background: var(--vl-card);
+    border: 1px solid var(--vl-border);
+    border-left: 3px solid var(--vl-danger);
+    border-radius: var(--vl-radius);
+    padding: 13px 14px;
+  }
+  .drawback-card.warn { border-left-color: var(--vl-warn); }
+  .drawback-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 0 0 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .drawback-body {
+    font-size: 12.2px;
+    color: var(--vl-muted);
+    margin: 0 0 7px;
+  }
+  .drawback-mit {
+    font-size: 11.5px;
+    background: var(--vl-card-2);
+    border-radius: 7px;
+    padding: 6px 9px;
+  }
+  .drawback-mit strong { color: var(--vl-fg); }
+
+  /* Architecture compare strip */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .arch-box {
+    background: var(--vl-card);
+    border: 1px solid var(--vl-border);
+    border-radius: var(--vl-radius);
+    padding: 14px;
+  }
+  .arch-box.featured { border-color: var(--vl-primary); }
+  .arch-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .kv-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 5px 10px;
+    font-size: 12px;
+    margin: 0;
+  }
+  .kv-list dt { color: var(--vl-muted); font-weight: 600; white-space: nowrap; }
+  .kv-list dd { margin: 0; }
+
+  /* Footer */
+  .foot {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--vl-border);
+    font-size: 11.5px;
+    color: var(--vl-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .grid-3, .arch-grid { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 64px 1fr 66px; gap: 6px; }
+    .dur-row { grid-template-columns: 1.2fr 1fr 1fr; font-size: 11.5px; }
+    .tab-btn.all-btn { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- Header & Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="var(--vl-primary)"/>
+        <path d="M7 10h11l4 4H11z" fill="#fff"/>
+        <path d="M7 16h11l3 4H11z" fill="#c7d2fe"/>
+        <path d="M7 22h9l3 4h-8z" fill="#a5b4fc"/>
+        <path d="M25 10h5L20 26h-5z" fill="#fff"/>
+      </svg>
+      <div>
+        <div class="brand-title">
+          Virtue Logs <span style="color:var(--vl-muted);font-weight:500;">vs</span> VictoriaLogs
+          <span class="pill pill-primary">v1.57.0 API Target</span>
+        </div>
+        <div class="brand-sub">Independent Go log engine · Feature parity, benchmarks, architectural differences &amp; honest tradeoffs</div>
+      </div>
+    </div>
+
+    <nav class="nav" role="tablist" aria-label="Comparison sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-target="overview">Overview</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="benchmarks">Benchmarks</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="parity">Feature Parity</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="differences">What's Different</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="drawbacks">Drawbacks</button>
+      <button class="tab-btn all-btn" id="toggleAll" type="button" aria-pressed="false">Show All</button>
+    </nav>
+  </header>
+
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <section class="panel active" data-tab="overview">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <span class="kpi-label">Batched Ingest</span>
+        <span class="kpi-val win">2.5–2.8×</span>
+        <span class="kpi-note">1.01–1.13M vs 396–404k rows/s</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Disk Footprint</span>
+        <span class="kpi-val win">−63%</span>
+        <span class="kpi-note">221 MB (20.2×) vs 600 MB (7.4×)</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Peak Ingest RAM</span>
+        <span class="kpi-val win">−80%</span>
+        <span class="kpi-note">228 MB vs 1,041–1,254 MB</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Crash Survival</span>
+        <span class="kpi-val primary">100% vs 0%</span>
+        <span class="kpi-note">8,192 / 8,192 on instant SIGKILL</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Resource & Speed Chart -->
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">4.8M-Event Replay · Efficiency &amp; Speed</h2>
+        </div>
+        <div class="sec-sub" style="margin-bottom:8px;">4.45 GB JSON · 5,000 streams · 32 writers · 2k batch · M6 8 CPUs</div>
+        <div class="legend" style="margin-bottom:12px;">
+          <span class="leg-item"><span class="dot" style="background:var(--vl-c1)"></span>Virtue Logs (sync WAL)</span>
+          <span class="leg-item"><span class="dot" style="background:var(--vl-c2);opacity:.45"></span>VictoriaLogs v1.57.0</span>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Throughput (higher is better)</span><span class="bar-delta win">2.7× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:100%"></div></div><span class="bar-num">1.07M /s</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:37.4%"></div></div><span class="bar-num">400k /s</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Disk Stored (lower is better)</span><span class="bar-delta win">63% smaller</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:36.8%"></div></div><span class="bar-num">220.6 MB</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">599.9 MB</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Peak Ingest RAM (lower is better)</span><span class="bar-delta win">5× lower</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:19.9%"></div></div><span class="bar-num">228 MB</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">1,147 MB</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Ingest CPU Time (lower is better)</span><span class="bar-delta win">4.5× less CPU</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:21.9%"></div></div><span class="bar-num">20.3 s</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">92.4 s</span></div>
+        </div>
+      </div>
+
+      <!-- Durability & Query Speed -->
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Crash Durability &amp; Query Speed</h2>
+          <span class="pill pill-win">6–37× Faster Reads</span>
+        </div>
+        <div class="sec-sub">Rows recovered from 8,192 acked writes (3 runs) + warm query medians on 4.8M rows</div>
+
+        <div style="margin-bottom:14px;">
+          <div class="dur-row dur-head"><span>Stop Condition</span><span>Virtue (sync)</span><span>Victoria 1.57</span></div>
+          <div class="dur-row">
+            <span>Immediate <code>SIGKILL</code></span>
+            <div class="meter"><div class="meter-bar"><div class="fill good" style="width:100%"></div></div><span class="meter-val" style="color:var(--vl-success)">100%</span></div>
+            <div class="meter"><div class="meter-bar zero"></div><span class="meter-val" style="color:var(--vl-danger)">0%</span></div>
+          </div>
+          <div class="dur-row">
+            <span>Force flush → <code>SIGKILL</code></span>
+            <div class="meter"><div class="meter-bar"><div class="fill good" style="width:100%"></div></div><span class="meter-val" style="color:var(--vl-success)">100%</span></div>
+            <div class="meter"><div class="meter-bar zero"></div><span class="meter-val" style="color:var(--vl-danger)">0%</span></div>
+          </div>
+          <div class="dur-row">
+            <span>Graceful / +12s wait</span>
+            <div class="meter"><div class="meter-bar"><div class="fill good" style="width:100%"></div></div><span class="meter-val" style="color:var(--vl-success)">100%</span></div>
+            <div class="meter"><div class="meter-bar"><div class="fill good" style="width:100%"></div></div><span class="meter-val" style="color:var(--vl-success)">100%</span></div>
+          </div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Common word query (warm p50)</span><span class="bar-delta win">17× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:5.8%"></div></div><span class="bar-num">2.6 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">45.0 ms</span></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Minute buckets · 1h (warm p50)</span><span class="bar-delta win">36× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:2.8%"></div></div><span class="bar-num">0.63 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">22.8 ms</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clear Wins vs Key Tradeoffs -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Clear Wins in Virtue Logs</h2>
+          <span class="pill pill-win">Included in OSS</span>
+        </div>
+        <ul class="feat-list">
+          <li><span class="ico ico-win">✓</span><span><strong>Zero-loss local acks:</strong> Synced group-commit WAL before HTTP 200; optional buffered mode if you prefer memory speed.</span></li>
+          <li><span class="ico ico-win">✓</span><span><strong>Built-in Auth, mTLS &amp; ACME:</strong> Token RBAC with tenant pinning, field hiding, live reload, mTLS &amp; Let's Encrypt — no external proxy or Enterprise tier needed.</span></li>
+          <li><span class="ico ico-win">✓</span><span><strong>Built-in Alerting &amp; Richer Explorer:</strong> In-process <code>type: vlogs</code> rule evaluator, live sender dry-run preview (9 protocols), LogQL/SQL translator &amp; Overview analytics.</span></li>
+          <li><span class="ico ico-win">✓</span><span><strong>Wider Protocols &amp; Migration Kit:</strong> OTLP gRPC + JSON, Splunk HEC ACKs, agent quarantine, <code>ovmigrate</code> SHA-256 verifier, <code>ovbackup</code> &amp; read-only <code>ovmcp</code>.</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">Key Drawbacks to Weigh</h2>
+          <span class="pill pill-danger">Honest Limits</span>
+        </div>
+        <ul class="feat-list">
+          <li><span class="ico ico-bad">!</span><span><strong>Serial 1-row writes are ~27× slower:</strong> 326 vs 8,778 rows/s (3.0 ms vs 0.1 ms) when sending 1 event at a time without batching or concurrency.</span></li>
+          <li><span class="ico ico-bad">!</span><span><strong>Different storage format &amp; stream IDs:</strong> Cannot mount a VictoriaLogs data dir directly; requires <code>ovmigrate</code> and remapping hardcoded <code>_stream_id</code> values.</span></li>
+          <li><span class="ico ico-warn">!</span><span><strong>Limited mixed-cluster bridge:</strong> VictoriaLogs frontend over Virtue storage supports only a strict query subset (no OR/regex/subqueries/quantiles).</span></li>
+          <li><span class="ico ico-warn">!</span><span><strong>Early release, no vendor SLA:</strong> Proven on local/synthetic benchmarks &amp; VM drills — not yet battle-tested at multi-TB production scale; Helm chart only (no K8s Operator).</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout-win overview-only-hint" style="margin-bottom:0;">
+      <span class="ico ico-win" style="margin-top:2px;">→</span>
+      <div><strong>Bottom line:</strong> Virtue Logs is a drop-in API upgrade for <strong>self-hosted teams using batched ingestion</strong> who want crash-safe writes, lower disk/RAM bills, and built-in auth/mTLS/alerting. Stay on VictoriaLogs if you need unbatched serial micro-latency, vendor support/SLA, or a native Kubernetes Operator. Use the tabs above to inspect every benchmark, parity row, semantic difference, and drawback.</div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: BENCHMARKS ==================== -->
+  <section class="panel" data-tab="benchmarks">
+    <div class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2 class="sec-title">6-Query Warm Latency (4.8M Rows)</h2>
+          <span class="pill pill-win">6× to 37× Faster</span>
+        </div>
+        <div class="sec-sub">Warm medians in ms (21 shuffled runs after restart; avg of Run A &amp; Run B reversed order)</div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Recent errors (5m, top 100)</span><span class="bar-delta win">8.1× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:12.3%"></div></div><span class="bar-num">2.66 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">21.57 ms</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Errors by app (1h grouped)</span><span class="bar-delta win">6.8× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:14.7%"></div></div><span class="bar-num">2.52 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">17.13 ms</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">One app's errors (1h stream)</span><span class="bar-delta win">5.9× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:16.9%"></div></div><span class="bar-num">0.81 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">4.76 ms</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Absent phrase (24h needle)</span><span class="bar-delta win">32.9× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:3.0%"></div></div><span class="bar-num">0.44 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">14.44 ms</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Common word ("program", 1h)</span><span class="bar-delta win">17.2× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:5.8%"></div></div><span class="bar-num">2.62 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">45.04 ms</span></div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-meta"><span class="bar-name">Minute buckets (1h hits)</span><span class="bar-delta win">35.9× faster</span></div>
+          <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill vl" style="width:2.8%"></div></div><span class="bar-num">0.63 ms</span></div>
+          <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">22.77 ms</span></div>
+        </div>
+      </div>
+
+      <!-- Single-event tradeoff + Full numbers table -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="sec-head">
+            <h2 class="sec-title">Where VictoriaLogs Wins: Serial 1-Event Writes</h2>
+            <span class="pill pill-danger">~27× Slower</span>
+          </div>
+          <div class="sec-sub">1 writer, batch=1, waiting for HTTP 200 before next event (4,096 rows, Run A &amp; B)</div>
+
+          <div class="bar-group">
+            <div class="bar-meta"><span class="bar-name">Throughput (rows/s)</span><span class="bar-delta loss">fsync per HTTP call</span></div>
+            <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill bad" style="width:3.7%"></div></div><span class="bar-num">327 /s</span></div>
+            <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:100%"></div></div><span class="bar-num">8,778 /s</span></div>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-meta"><span class="bar-name">Median request latency (lower is better)</span><span class="bar-delta loss">3.00 vs 0.10 ms</span></div>
+            <div class="bar-row"><span class="bar-lbl">Virtue</span><div class="track"><div class="fill bad" style="width:100%"></div></div><span class="bar-num">3.00 ms</span></div>
+            <div class="bar-row"><span class="bar-lbl">Victoria</span><div class="track"><div class="fill ref" style="width:3.3%"></div></div><span class="bar-num">0.10 ms</span></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--vl-muted);margin-top:8px;">
+            <strong>Why:</strong> Virtue Logs syncs its WAL to disk before confirming HTTP 200. Concurrent writers share one fsync via group commit; batching or <code>-storage.durability=buffered</code> removes the stall.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <h2 class="sec-title">Run A &amp; Run B Raw Numbers (4.8M Replay)</h2>
+            <span class="pill pill-neutral">c720c34 vs v1.57.0</span>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>Metric</th><th>Virtue A / B</th><th>Victoria A / B</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Ack rows/s</td><td><code>1.01M / 1.13M</code></td><td><code>396k / 404k</code></td></tr>
+                <tr><td>Thru shutdown /s</td><td><code>991k / 1.12M</code></td><td><code>322k / 329k</code></td></tr>
+                <tr><td>Batch p50 / p95</td><td><code>56 / 84 ms</code></td><td><code>153 / 246 ms</code></td></tr>
+                <tr><td>Disk (comp.)</td><td><code>220.6 MB (20.2×)</code></td><td><code>599.9 MB (7.4×)</code></td></tr>
+                <tr><td>Peak RSS / CPU</td><td><code>228 MB · 20.3s</code></td><td><code>1.15 GB · 92.4s</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: FEATURE PARITY ==================== -->
+  <section class="panel" data-tab="parity">
+    <div class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">Feature Parity Matrix (Virtue Logs vs VictoriaLogs v1.57.0)</h2>
+        <span class="pill pill-primary">755 Query · 23+ Collector · Operator Suites</span>
+      </div>
+
+      <div class="filter-bar" id="parityFilters">
+        <button class="f-chip active" data-filter="all">All Areas</button>
+        <button class="f-chip" data-filter="parity">Full Parity</button>
+        <button class="f-chip" data-filter="extended">Virtue Extended</button>
+        <button class="f-chip" data-filter="partial">Subset / Different</button>
+      </div>
+
+      <div class="tbl-wrap">
+        <table id="parityTable">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Capability</th>
+              <th>Status</th>
+              <th>Details from Repo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="parity">
+              <td><strong>Ingestion</strong></td>
+              <td>JSON Lines &amp; ES Bulk</td>
+              <td><span class="pill pill-win">Parity</span></td>
+              <td>Verified live with Fluent Bit, Fluentd, Vector, Filebeat 8/9, Logstash, Telegraf, OTel ES, OpenShift.</td>
+            </tr>
+            <tr data-cat="extended">
+              <td><strong>Ingestion</strong></td>
+              <td>OTLP &amp; Loki Push</td>
+              <td><span class="pill pill-primary">Extended</span></td>
+              <td>Loki Snappy protobuf/JSON + OTLP/HTTP protobuf parity; <strong>adds OTLP/gRPC &amp; OTLP/JSON</strong> + short aliases.</td>
+            </tr>
+            <tr data-cat="extended">
+              <td><strong>Ingestion</strong></td>
+              <td>Splunk HEC &amp; Datadog</td>
+              <td><span class="pill pill-primary">Extended</span></td>
+              <td>Live Datadog Agent 7.87, Lambda ext v107, Docker Splunk (3 formats); <strong>adds optional HEC indexer ACKs</strong>.</td>
+            </tr>
+            <tr data-cat="parity">
+              <td><strong>Ingestion</strong></td>
+              <td>Syslog, Journald &amp; Native v1</td>
+              <td><span class="pill pill-win">Parity</span></td>
+              <td>RFC 5424/3164 (UDP/TCP/Unix/TLS), <code>systemd-journal-upload</code> (zstd), <code>vlagent</code> &amp; <code>vlinsert</code> native v1.</td>
+            </tr>
+            <tr data-cat="parity">
+              <td><strong>Query API</strong></td>
+              <td>14 LogsQL HTTP Routes</td>
+              <td><span class="pill pill-win">Parity</span></td>
+              <td><code>query</code>, <code>hits</code>, <code>stats_query(_range)</code>, <code>facets</code>, <code>field_*</code>, <code>stream_*</code>, <code>tail</code>, <code>query_time_range</code>, <code>tenant_ids</code>.</td>
+            </tr>
+            <tr data-cat="partial">
+              <td><strong>Query API</strong></td>
+              <td>LogsQL Pipes &amp; Transforms</td>
+              <td><span class="pill pill-diff">6 Diffs</span></td>
+              <td>755 query + 55 transform + 37 pack checks pass; 6 explicit semantic differences (stricter redaction, exact sparse counts, ns decimals).</td>
+            </tr>
+            <tr data-cat="extended">
+              <td><strong>Web UI</strong></td>
+              <td>Embedded Explorer (<code>/select/vmui/</code>)</td>
+              <td><span class="pill pill-primary">Extended</span></td>
+              <td>VMUI bookmark compatible + <strong>9-protocol sender dry-run preview</strong>, Overview analytics, LogQL/SQL translator, alert tester, exact-range clipping.</td>
+            </tr>
+            <tr data-cat="extended">
+              <td><strong>Security</strong></td>
+              <td>Auth, RBAC, mTLS &amp; ACME</td>
+              <td><span class="pill pill-primary">Extended</span></td>
+              <td>OSS includes Basic, endpoint keys, <strong>bearer RBAC policy w/ hot-reload, tenant pinning, field hiding, mTLS &amp; Let's Encrypt</strong> (mTLS/ACME are Enterprise in VL).</td>
+            </tr>
+            <tr data-cat="extended">
+              <td><strong>Alerting</strong></td>
+              <td>LogsQL Rules &amp; Recording</td>
+              <td><span class="pill pill-primary">Extended</span></td>
+              <td>Works with external <code>vmalert</code> + <strong>built-in in-process evaluator</strong> (<code>-rule</code>) with Alertmanager &amp; remote-write delivery.</td>
+            </tr>
+            <tr data-cat="extended">
+              <td><strong>Collector</strong></td>
+              <td><code>ovagent</code> (vs <code>vlagent</code>)</td>
+              <td><span class="pill pill-primary">Extended</span></td>
+              <td>File/K8s tailing, persistent queues, multi-destination fan-out + <strong>oversized-row quarantine &amp; first-start <code>skipExisting</code></strong>.</td>
+            </tr>
+            <tr data-cat="parity">
+              <td><strong>Admin Ops</strong></td>
+              <td>Partitions, Snapshots, Delete</td>
+              <td><span class="pill pill-win">Parity</span></td>
+              <td><code>force_flush</code>, <code>force_merge</code>, detach/attach, snapshots, async deletion queue (durable across restart, zero ghost markers), <code>/metrics</code>.</td>
+            </tr>
+            <tr data-cat="partial">
+              <td><strong>Clustering</strong></td>
+              <td>Sharding &amp; Mixed Clusters</td>
+              <td><span class="pill pill-warn">Subset</span></td>
+              <td>Single binary split roles (insert/select/storage) work natively; <strong>mixed VL ↔ Virtue RPC covers only a bounded subset</strong>.</td>
+            </tr>
+            <tr data-cat="extended">
+              <td><strong>Ecosystem</strong></td>
+              <td>CLI, MCP, Grafana, Migration</td>
+              <td><span class="pill pill-primary">Extended</span></td>
+              <td><code>vlogscli</code>, Grafana/Perses dashboards, Logchef + <strong><code>ovmigrate</code>, <code>ovbackup</code>, <code>ovtranslate</code>, read-only <code>ovmcp</code></strong>.</td>
+            </tr>
+            <tr data-cat="partial">
+              <td><strong>K8s Deploy</strong></td>
+              <td>Containers, Helm &amp; Operator</td>
+              <td><span class="pill pill-warn">Helm Only</span></td>
+              <td>Non-root Docker, Compose, K8s 1.30+ Helm chart &amp; offline Operator converter; <strong>no live Kubernetes Operator CRD controller</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: WHAT'S DIFFERENT ==================== -->
+  <section class="panel" data-tab="differences">
+    <div class="arch-grid">
+      <div class="arch-box featured">
+        <span class="arch-tag" style="color:var(--vl-primary);">Virtue Logs Architecture</span>
+        <dl class="kv-list">
+          <dt>Storage</dt><dd><code>OVL7</code> columnar parts + <code>OWL2/OWL3</code> synced WAL per UTC day; typed IPv4/UUID/hex/uint, message templates, word-chains.</dd>
+          <dt>Ack Policy</dt><dd><strong>Sync-before-ack default</strong> (group-commit fsync); optional <code>-storage.durability=buffered</code>.</dd>
+          <dt>Cluster RPC</dt><dd>Own checksummed Snappy RPC v1; opt-in adapters for bounded VictoriaLogs 1.57 interop.</dd>
+          <dt>Redaction</dt><dd>Hidden fields stripped from raw fields <strong>and</strong> <code>_stream</code>; new-stream logs omit raw text.</dd>
+          <dt>Deletions</dt><dd>Durable queue with cutoff; leaves <strong>zero</strong> metadata-only ghost markers.</dd>
+        </dl>
+      </div>
+      <div class="arch-box">
+        <span class="arch-tag" style="color:var(--vl-muted);">VictoriaLogs v1.57.0 Architecture</span>
+        <dl class="kv-list">
+          <dt>Storage</dt><dd>VictoriaLogs native columnar parts + Bloom filters; independent binary format.</dd>
+          <dt>Ack Policy</dt><dd>In-memory buffer acknowledged immediately; periodic disk flush (<code>-inmemoryDataFlushInterval=5s</code>).</dd>
+          <dt>Cluster RPC</dt><dd>Internal v5 select / v2 delete / native insert protocols across VL nodes.</dd>
+          <dt>Redaction</dt><dd><code>hidden_fields_filters</code> removes top-level field; label can remain visible in <code>_stream</code>.</dd>
+          <dt>Deletions</dt><dd>Async deletion tasks; deleting stream's first day event can leave metadata-only marker rows.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">6 Measured LogsQL Response Differences</h2>
+        <span class="pill pill-diff">Exact Behavioral Diffs</span>
+      </div>
+      <div class="sec-sub">From the 755-case side-by-side HTTP suite against VictoriaLogs v1.57.0 (<code>docs/query/compatibility.md</code>)</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Scenario</th><th>VictoriaLogs v1.57.0</th><th>Virtue Logs</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>field_names</code> on sparse events</td>
+              <td>Block-level estimate (12 hits in fixture)</td>
+              <td><strong>Exact nonempty row count</strong> (7 hits)</td>
+            </tr>
+            <tr>
+              <td><code>/select/tenant_ids</code> narrow window</td>
+              <td>Returns all tenants active that UTC day (3)</td>
+              <td><strong>Exact interval match</strong> (only <code>7:9</code>)</td>
+            </tr>
+            <tr>
+              <td><code>stream_context</code> + <code>extra_filters</code></td>
+              <td>Returns unfiltered neighbor rows (<code>b, c, e</code>)</td>
+              <td><strong>Enforces policy/filter on neighbors</strong> (<code>c, h</code>)</td>
+            </tr>
+            <tr>
+              <td><code>hidden_fields_filters=app</code></td>
+              <td>Removes field, keeps <code>app</code> inside <code>_stream</code></td>
+              <td><strong>Strips from both field &amp; <code>_stream</code></strong></td>
+            </tr>
+            <tr>
+              <td>Range stats projected with <code>| fields n</code></td>
+              <td>Collapses samples to one evaluation timestamp</td>
+              <td><strong>Retains individual bucket start times</strong></td>
+            </tr>
+            <tr>
+              <td><code>1ns</code> step range stats</td>
+              <td>Truncates timestamps to integer seconds</td>
+              <td><strong>Emits fractional nanoseconds</strong> (<code>.000000001</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: DRAWBACKS ==================== -->
+  <section class="panel" data-tab="drawbacks">
+    <div class="callout callout-warn">
+      <span class="ico ico-warn" style="margin-top:2px;">!</span>
+      <div><strong>No magic bullet:</strong> Virtue Logs trades single-event unbatched latency and binary storage compatibility for crash durability, higher batched throughput, and smaller disk/RAM footprints. Validate these six limits before switching production traffic.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="drawback-card">
+        <h3 class="drawback-title">1. Unbatched Serial Writes Are ~27× Slower <span class="pill pill-danger">Latency</span></h3>
+        <p class="drawback-body">One sender posting 1 event at a time and waiting for HTTP 200 gets <strong>323–330 rows/s (3.0 ms p50)</strong> vs VictoriaLogs' <strong>8,766–8,789 rows/s (0.10 ms p50)</strong> due to per-commit disk fsync.</p>
+        <div class="drawback-mit"><strong>Mitigation:</strong> Batch at the shipper (Vector/Fluent Bit/ovagent), pipeline concurrent requests (group commit shares fsync), or opt into <code>-storage.durability=buffered</code>.</div>
+      </div>
+
+      <div class="drawback-card">
+        <h3 class="drawback-title">2. Incompatible Storage &amp; Opaque Stream IDs <span class="pill pill-danger">Migration</span></h3>
+        <p class="drawback-body">Cannot mount an existing VictoriaLogs data folder directly. <code>_stream_id</code> hashes are engine-specific, so saved searches or dashboards pinning raw IDs won't match.</p>
+        <div class="drawback-mit"><strong>Mitigation:</strong> Use <code>ovmigrate</code> for verified history transfer + <code>-map-stream-id</code> and <code>-replay-queries</code> before cutover.</div>
+      </div>
+
+      <div class="drawback-card warn">
+        <h3 class="drawback-title">3. Narrow Mixed-Cluster Interoperability <span class="pill pill-warn">Clustering</span></h3>
+        <p class="drawback-body">VictoriaLogs select over Virtue storage supports only a bounded query subset (no OR, regex, subqueries, quantiles, or distinct counts; 31-day max; unsorted limits unsafe). Virtue frontend over VL storage is insert-only.</p>
+        <div class="drawback-mit"><strong>Mitigation:</strong> Run a pure Virtue Logs cluster or use the public HTTP read bridge for disjoint historical/live periods.</div>
+      </div>
+
+      <div class="drawback-card warn">
+        <h3 class="drawback-title">4. Early Release · Unproven at Multi-TB Scale <span class="pill pill-warn">Maturity</span></h3>
+        <p class="drawback-body">Benchmarks and failover drills are local/synthetic (Apple M6 16 GiB, 4.8M rows; 3-node failover ran as VMs on one host). Not yet proven across real multi-host disk failures, WAN splits, or months of sustained load.</p>
+        <div class="drawback-mit"><strong>Mitigation:</strong> Mirror live traffic first (<code>ovmigrate -check-mirror</code>), run your own multi-host failover drill, and keep VictoriaLogs intact during soak testing.</div>
+      </div>
+
+      <div class="drawback-card warn">
+        <h3 class="drawback-title">5. No Vendor SLA, Cloud, or K8s Operator <span class="pill pill-warn">Ecosystem</span></h3>
+        <p class="drawback-body">No commercial support contract, compliance certifications, or managed SaaS (unlike VictoriaMetrics Enterprise/Cloud). No live Kubernetes Operator CRD controller (Helm chart + offline converter only).</p>
+        <div class="drawback-mit"><strong>Mitigation:</strong> Best fit for self-hosted teams comfortable operating Go binaries, Docker Compose, or Helm charts directly.</div>
+      </div>
+
+      <div class="drawback-card warn">
+        <h3 class="drawback-title">6. Subtle Dashboard &amp; Rollback Edge Cases <span class="pill pill-warn">Operations</span></h3>
+        <p class="drawback-body">The 6 measured LogsQL differences, strict empty-filter rejection, and sparse wildcard packing order can alter edge-case alerts. Rolling back across on-disk format bumps (<code>OVL1–OVL7</code>) requires a verified backup.</p>
+        <div class="drawback-mit"><strong>Mitigation:</strong> Run <code>ovmigrate -replay-queries</code> on your real dashboards/alerts and take verified <code>ovbackup</code> snapshots before upgrades.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span><strong>Virtue Logs</strong> · Independent Go implementation (repo binaries currently <code>open-vlogs</code> / <code>ov*</code>)</span>
+    <span>Evidence: <code>docs/readiness.md</code> · <code>docs/measurements/c720c34/</code> · <code>docs/query/compatibility.md</code></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn[data-target]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel[data-tab]'));
+  var toggleAll = document.getElementById('toggleAll');
+  var showingAll = false;
+
+  function activateTab(name) {
+    showingAll = false;
+    app.classList.remove('show-all');
+    toggleAll.classList.remove('active');
+    toggleAll.setAttribute('aria-pressed', 'false');
+    toggleAll.textContent = 'Show All';
+
+    tabs.forEach(function (btn) {
+      var on = btn.getAttribute('data-target') === name;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function (p) {
+      p.classList.toggle('active', p.getAttribute('data-tab') === name);
+    });
+  }
+
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activateTab(btn.getAttribute('data-target'));
+    });
+  });
+
+  toggleAll.addEventListener('click', function () {
+    showingAll = !showingAll;
+    app.classList.toggle('show-all', showingAll);
+    toggleAll.classList.toggle('active', showingAll);
+    toggleAll.setAttribute('aria-pressed', showingAll ? 'true' : 'false');
+    toggleAll.textContent = showingAll ? 'Tabbed View' : 'Show All';
+    if (showingAll) {
+      tabs.forEach(function (btn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      });
+    } else {
+      activateTab('overview');
+    }
+  });
+
+  // Parity filter chips
+  var filterBar = document.getElementById('parityFilters');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#parityTable tbody tr'));
+  if (filterBar) {
+    filterBar.addEventListener('click', function (e) {
+      var btn = e.target.closest('.f-chip');
+      if (!btn) return;
+      var f = btn.getAttribute('data-filter');
+      Array.prototype.slice.call(filterBar.querySelectorAll('.f-chip')).forEach(function (c) {
+        c.classList.toggle('active', c === btn);
+      });
+      rows.forEach(function (r) {
+        r.style.display = (f === 'all' || r.getAttribute('data-cat') === f) ? '' : 'none';
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+filebeat.inputs:
+  - type: filestream
+    id: checkout
+    enabled: true
+    paths: ["@LOG@"]
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+queue.mem:
+  flush.timeout: 1s
+output.elasticsearch:
+  hosts: ["@BASE@/insert/elasticsearch/"]
+  allow_older_versions: true
+  compression_level: 1
+  bulk_max_size: 128
+  headers:
+    AccountID: "71"
+    ProjectID: "@PROJECT@"
+  parameters:
+    _msg_field: message
+    _time_field: "@timestamp"
+    _stream_fields: service
+setup.ilm.enabled: false
+setup.template.enabled: false
+monitoring.enabled: false
+logging.metrics.enabled: false
+http.enabled: false

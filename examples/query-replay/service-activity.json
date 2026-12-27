@@ -1,0 +1,59 @@
+{
+  "tenant": "8:2",
+  "requests": [
+    {
+      "name": "Perses - latest checkout errors (visible fields)",
+      "api": "query",
+      "start": "2026-06-01T12:00:00Z",
+      "end": "2026-06-01T13:00:00Z",
+      "query": "service:in(\"checkout\") region:in(\"eu-central-1\") level:in(\"error\") | sort by (_time desc) | limit 250 | fields _time, _msg, service, region, level, host, trace_id",
+      "order": "ordered"
+    },
+    {
+      "name": "Grafana - events",
+      "api": "stats_query",
+      "start": "2026-06-01T12:00:00Z",
+      "end": "2026-06-01T13:00:00Z",
+      "query": "service:in(\"checkout\") region:in(\"eu-central-1\") | stats count() events",
+      "order": "unordered"
+    },
+    {
+      "name": "Grafana - event volume by service",
+      "api": "stats_query_range",
+      "start": "2026-06-01T12:00:00Z",
+      "end": "2026-06-01T13:00:00Z",
+      "step": "30s",
+      "offset": "1h",
+      "query": "service:in(\"checkout\") region:in(\"eu-central-1\") | stats by (service) count() events",
+      "order": "unordered"
+    },
+    {
+      "name": "Explorer - errors by service and region",
+      "api": "hits",
+      "start": "2026-06-01T12:00:00Z",
+      "end": "2026-06-01T13:00:00Z",
+      "query": "level:=error",
+      "step": "1m",
+      "fields": ["service", "region"],
+      "fields_limit": 10,
+      "order": "unordered"
+    },
+    {
+      "name": "RegionalErrorBurst - one minute evaluation",
+      "api": "stats_query",
+      "start": "2026-06-01T12:59:00Z",
+      "end": "2026-06-01T13:00:00Z",
+      "query": "level:=error service:* region:* | stats by (region, service) count() errors | filter errors:>=3",
+      "order": "unordered"
+    },
+    {
+      "name": "RegionalErrorBurst - historical buckets",
+      "api": "stats_query_range",
+      "start": "2026-06-01T12:55:00Z",
+      "end": "2026-06-01T13:00:00Z",
+      "step": "1m",
+      "query": "level:=error service:* region:* | stats by (region, service) count() errors | filter errors:>=3",
+      "order": "unordered"
+    }
+  ]
+}

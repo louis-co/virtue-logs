@@ -1,0 +1,29 @@
+{"rows": [
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456Z","app":"api","id":"A","level":"1","x":"[\"a\",\"b\"]","zone":"east"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456001Z","app":"api-v2","foo":"x","id":"B","level":"2","tag.req":"failure","x":"[\"A\"]","zone":"west"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456002Z","app":"worker","foo":"x","id":"C","level":"3","tag.req":"failure","x":"[1,2]","zone":"east"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456003Z","app":"web","id":"D","level":"4","x":"[\"1\"]","zone":"west"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456004Z","app":"api","foo":"x","id":"E","level":"5","tag.req":"failure","x":"[true]","zone":"east"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456005Z","app":"api-v2","foo":"x","id":"F","level":"1","tag.req":"failure","x":"[false]","zone":"west"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456006Z","app":"worker","id":"G","level":"2","x":"[null]","zone":"east"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456007Z","app":"web","foo":"x","id":"H","level":"3","tag.req":"failure","x":"[\"null\"]","zone":"west"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456008Z","app":"api","foo":"x","id":"I","level":"4","tag.req":"failure","x":"[[1,2]]","zone":"east"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456009Z","app":"api-v2","id":"J","level":"5","x":"[{\"key\":\"a\"}]","zone":"west"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.12345601Z","app":"worker","foo":"x","id":"K","level":"1","tag.req":"failure","x":"[\"\"]","zone":"east"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456011Z","app":"web","foo":"x","id":"L","level":"2","tag.req":"failure","x":"[]","zone":"west"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456012Z","app":"api","id":"M","level":"3","x":"[1.0, true, null]","zone":"east"},
+  {"_msg":"x","_time":"2026-06-01T12:00:00.123456013Z","app":"api-v2","foo":"x","id":"N","level":"4","tag.req":"failure","zone":"west"}
+], "queries": {
+  "x:json_array_contains_any(a)": "A",
+  "x:json_array_contains_any(\"1\")": "CD",
+  "x:json_array_contains_any(1)": "CD",
+  "x:json_array_contains_any(1.0)": "M",
+  "x:json_array_contains_any(true)": "EM",
+  "x:json_array_contains_any(null)": "GHM",
+  "x:json_array_contains_any(\"\")": "K",
+  "x:json_array_contains_any()": "",
+  "x:json_array_contains_any(2,b)": "AC",
+  "x:json_array_contains_any(false,\"a\")": "AF",
+  "x:json_array_contains_any(\"[1,2]\")": "",
+  "x:json_array_contains_any(\"{\\\"key\\\":\\\"a\\\"}\")": ""
+}}

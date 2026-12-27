@@ -1,0 +1,9 @@
+logs:
+  - type: file
+    path: "@LOG@"
+    source: synthetic
+    service: checkout
+    start_position: beginning
+    tags:
+      - "env:isolated"
+      - "release:7"

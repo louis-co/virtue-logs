@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="preload" as="font" href="geist.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="geist-mono.woff2" type="font/woff2" crossorigin />
+    <title>Log explorer · Open VLogs</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="#explore" class="brand"><img src="mark.svg" width="30" height="30" alt="" />Open VLogs</a>
+      <span class="brand-divider"></span>
+      <nav aria-label="Workspace">
+        <a href="#explore" data-nav="explore" aria-label="Explorer"
+          ><i data-icon="chart-no-axes-column"></i><span>Explorer</span></a
+        >
+        <a href="#saved" data-nav="saved" aria-label="Saved queries"
+          ><i data-icon="bookmark"></i><span>Saved</span></a
+        >
+        <a href="#sources" data-nav="sources" aria-label="Sources"
+          ><i data-icon="plug"></i><span>Sources</span></a
+        >
+        <a href="#alerts" data-nav="alerts" aria-label="Alerts"
+          ><i data-icon="bell"></i><span>Alerts</span></a
+        >
+        <a href="#storage" data-nav="storage" aria-label="Storage"
+          ><i data-icon="database"></i><span>Storage</span></a
+        >
+      </nav>
+      <div class="grow"></div>
+      <button id="connection" class="connection subtle" data-action="connection" title="Server details">
+        <span class="dot"></span><span>Connecting</span>
+      </button>
+      <div class="divider"></div>
+      <button
+        class="icon-btn"
+        data-action="theme"
+        aria-label="Change theme"
+        title="Change theme"
+        id="toggle-theme"
+      >
+        <i data-icon="moon"></i>
+      </button>
+      <button
+        class="icon-btn"
+        data-action="settings"
+        aria-label="Explorer settings"
+        title="Explorer settings"
+      >
+        <i data-icon="settings"></i>
+      </button>
+      <button
+        class="icon-btn"
+        data-action="help"
+        aria-label="Help and keyboard shortcuts"
+        title="Help and shortcuts  ?"
+      >
+        <i data-icon="circle-help"></i>
+      </button>
+      <button class="icon-btn mobile-only" data-action="navigation" aria-label="Workspace navigation">
+        <i data-icon="menu"></i>
+      </button>
+    </header>
+    <main id="explorer">
+      <div class="explore-heading">
+        <div class="title-cluster">
+          <h1>Log explorer</h1>
+          <button class="tenant" id="workspace" data-action="workspace"></button>
+        </div>
+        <div class="heading-tools">
+          <button class="btn icon-btn mobile-filter" data-action="filters" aria-label="Filter fields">
+            <i data-icon="list-filter"></i>
+          </button>
+          <button
+            id="zone-button"
+            class="subtle"
+            data-action="zone"
+            aria-label="Change time zone"
+          ></button>
+          <div class="split-control">
+            <button class="btn" id="time-button" data-action="time"></button
+            ><button
+              class="btn icon-btn"
+              data-action="refresh"
+              title="Refresh results"
+              aria-label="Refresh results"
+            >
+              <i data-icon="refresh-cw"></i></button
+            ><button
+              class="btn icon-btn narrow"
+              data-action="auto"
+              aria-label="Auto refresh"
+              title="Auto refresh"
+            >
+              <i data-icon="chevron-down"></i>
+            </button>
+          </div>
+          <button id="live" class="btn" data-action="live">
+            <i data-icon="radio"></i><span>Live tail</span>
+          </button>
+        </div>
+      </div>
+      <section class="composer" aria-label="Query">
+        <div class="query-frame">
+          <button
+            class="query-mode"
+            title="LogsQL reference"
+            aria-label="LogsQL reference"
+            data-action="syntax"
+          >
+            <i data-icon="square-terminal"></i><span>LogsQL</span><i data-icon="chevron-down"></i>
+          </button>
+          <div class="input-wrap">
+            <pre id="query-colors" aria-hidden="true" hidden></pre>
+            <textarea
+              id="query"
+              rows="1"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Enter a LogsQL query…"
+              aria-label="LogsQL query"
+              aria-autocomplete="list"
+              aria-controls="suggestions"
+              aria-keyshortcuts="Control+Space Meta+Space Alt+Shift+F"
+            >
+*</textarea
+            >
+          </div>
+          <div class="query-tools">
+            <button
+              data-action="format-query"
+              class="icon-btn"
+              aria-label="Format query"
+              title="Format query (Alt + Shift + F)"
+            >
+              <i data-icon="align-left"></i>
+            </button>
+            <button
+              data-action="history"
+              class="icon-btn"
+              aria-label="Query history"
+              title="Query history"
+            >
+              <i data-icon="history"></i>
+            </button>
+            <button data-action="save" class="icon-btn" aria-label="Save query" title="Save query">
+              <i data-icon="bookmark"></i>
+            </button>
+            <button data-action="run" class="btn primary" id="run">
+              <i data-icon="play"></i><span>Run query</span><kbd>⌘ ↵</kbd>
+            </button>
+          </div>
+        </div>
+        <div id="suggestions" role="listbox" aria-label="LogsQL completions" hidden></div>
+      </section>
+      <div id="pills" class="pills" hidden></div>
+      <div id="notice" role="alert" hidden></div>
+      <div id="partial" role="status" hidden></div>
+      <div class="workspace-body">
+        <aside class="facets card" id="facets">
+          <div class="facet-tabs" role="group" aria-label="Filter type">
+            <button data-action="sidebar" data-value="fields" aria-pressed="true">Fields</button>
+            <button data-action="sidebar" data-value="labels" aria-pressed="false" title="Stream labels">
+              Labels
+            </button>
+            <button data-action="sidebar" data-value="streams" aria-pressed="false">Streams</button>
+            <span class="grow"></span>
+            <button
+              data-action="toggle-filter"
+              class="icon-btn"
+              title="Hide filters"
+              aria-label="Hide filters"
+            >
+              <i data-icon="panel-left-close"></i>
+            </button>
+          </div>
+          <div class="filter-search">
+            <i data-icon="search"></i
+            ><input
+              id="find-field"
+              placeholder="Find a field…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search fields or streams"
+            /><kbd>/</kbd>
+          </div>
+          <div id="facet-list" class="scroll-area"></div>
+        </aside>
+        <div class="results">
+          <section id="volume" class="card chart-card" aria-labelledby="chart-title">
+            <div class="chart-heading">
+              <button
+                class="icon-btn reveal-filters"
+                data-action="toggle-filter"
+                aria-label="Show fields"
+                title="Show fields"
+              >
+                <i data-icon="panel-left-open"></i>
+              </button>
+              <h2 id="chart-title">Log volume</h2>
+              <span class="metric" id="event-total">—</span>
+              <div class="grow"></div>
+              <button class="chart-select" data-action="group" id="group"></button>
+              <button class="chart-select" data-action="interval" id="step"></button>
+              <button
+                class="icon-btn"
+                data-action="chart-menu"
+                aria-label="Chart settings"
+                title="Chart settings"
+              >
+                <i data-icon="ellipsis"></i>
+              </button>
+            </div>
+            <div id="hit-status" role="status" hidden></div>
+            <div
+              class="chart-plot"
+              id="chart"
+              role="img"
+              aria-label="Log events over time"
+              tabindex="0"
+            ></div>
+            <div class="chart-footer">
+              <div class="legend" id="legend"></div>
+              <div id="chart-hint"><i data-icon="zoom-in"></i>Drag to zoom</div>
+            </div>
+          </section>
+          <section class="card log-card" aria-label="Results">
+            <div class="result-head">
+              <div class="views" role="group" aria-label="View results as">
+                <button data-action="view" data-value="logs"><i data-icon="list"></i>Logs</button>
+                <button data-action="view" data-value="groups"><i data-icon="layers"></i>Groups</button>
+                <button data-action="view" data-value="json"><i data-icon="braces"></i>JSON</button>
+                <button data-action="view" data-value="stats"><i data-icon="chart-line"></i>Stats</button>
+                <button data-action="view" data-value="overview">
+                  <i data-icon="layout-dashboard"></i>Overview
+                </button>
+              </div>
+              <div class="grow"></div>
+              <button
+                class="chart-select"
+                data-action="row-group"
+                aria-label="Group rows by"
+                hidden
+              ></button>
+              <span class="query-cost" id="cost"></span>
+              <button
+                id="toggle-logs"
+                class="chart-select"
+                data-action="toggle-logs"
+                aria-controls="rows pagination"
+                aria-expanded="true"
+                hidden
+              ></button>
+              <div class="result-tools">
+                <button
+                  class="icon-btn"
+                  data-action="columns"
+                  title="Configure columns"
+                  aria-label="Configure columns"
+                >
+                  <i data-icon="columns-3"></i>
+                </button>
+                <button
+                  class="icon-btn"
+                  data-action="wrap"
+                  aria-pressed="false"
+                  title="Wrap lines"
+                  aria-label="Wrap lines"
+                >
+                  <i data-icon="wrap-text"></i>
+                </button>
+                <button class="icon-btn" data-action="link" title="Copy link" aria-label="Copy link">
+                  <i data-icon="link"></i>
+                </button>
+                <button
+                  class="icon-btn"
+                  data-action="export"
+                  title="Export results"
+                  aria-label="Export results"
+                >
+                  <i data-icon="download"></i>
+                </button>
+              </div>
+            </div>
+            <div id="rows" tabindex="0" class="scroll-area" aria-label="Log results"></div>
+            <div id="pagination"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <main id="other" hidden></main>
+    <div id="scrim" hidden></div>
+    <aside
+      id="drawer"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Log details"
+      hidden
+    ></aside>
+    <div id="popover" class="popover" hidden></div>
+    <div id="tooltip" role="tooltip" hidden></div>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

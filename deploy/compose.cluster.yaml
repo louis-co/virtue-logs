@@ -1,0 +1,125 @@
+name: open-vlogs-cluster
+
+x-runtime: &runtime
+  user: "65532:65532"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=0700,uid=65532,gid=65532
+  pids_limit: 256
+  cpus: 1.0
+  mem_limit: 1g
+  environment:
+    GOMEMLIMIT: 768MiB
+  stop_grace_period: 35s
+  restart: unless-stopped
+  pull_policy: never
+
+x-server: &server
+  <<: *runtime
+  image: open-vlogs:local
+  healthcheck:
+    test: ["CMD", "/usr/local/bin/open-vlogs", "-healthcheck", "-httpListenAddr=127.0.0.1:9428"]
+    interval: 15s
+    timeout: 5s
+    retries: 3
+    start_period: 30s
+
+x-storage: &storage
+  <<: *server
+  networks: [backend]
+  command:
+    - -httpListenAddr=:9428
+    - -storageDataPath=/data
+    - -retentionPeriod=7d
+    - -storage.minFreeDiskSpaceBytes=512MiB
+    - -insert.disablePublic
+    - -select.disablePublic
+    - -demo.disable
+
+x-frontend: &frontend
+  <<: *server
+  networks: [backend, default]
+  depends_on:
+    storage-0:
+      condition: service_healthy
+    storage-1:
+      condition: service_healthy
+
+services:
+  storage-0:
+    <<: *storage
+    # Build the shared server image once for all four roles.
+    build:
+      context: ..
+      target: server
+    volumes:
+      - shard-0:/data
+
+  storage-1:
+    <<: *storage
+    volumes:
+      - shard-1:/data
+
+  insert:
+    <<: *frontend
+    command:
+      - -httpListenAddr=:9428
+      - -storageNode=storage-0:9428,storage-1:9428
+      - -select.disable
+      - -internalinsert.disable
+      - -internalselect.disable
+      - -demo.disable
+    ports:
+      - "127.0.0.1:${OPEN_VLOGS_INSERT_PORT:-9430}:9428"
+
+  select:
+    <<: *frontend
+    command:
+      - -httpListenAddr=:9428
+      - -storageNode=storage-0:9428,storage-1:9428
+      - -insert.disable
+      - -search.maxMemoryPerQuery=128MiB
+      - -search.maxConcurrentRequests=4
+      - -internalinsert.disable
+      - -internalselect.disable
+      - -demo.disable
+    ports:
+      - "127.0.0.1:${OPEN_VLOGS_PORT:-9428}:9428"
+
+  agent:
+    <<: *runtime
+    image: ovagent:local
+    profiles: ["agent"]
+    build:
+      context: ..
+      target: agent
+    depends_on:
+      insert:
+        condition: service_healthy
+    command:
+      - -httpListenAddr=:9429
+      - -tmpDataPath=/data
+      - -remoteWrite.url=http://insert:9428/insert/multitenant/native
+      - -remoteWrite.maxDiskUsagePerURL=256MiB
+    ports:
+      - "127.0.0.1:${OPEN_VLOGS_AGENT_PORT:-9429}:9429"
+    volumes:
+      - spool:/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/ovagent", "-healthcheck", "-httpListenAddr=127.0.0.1:9429"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  backend:
+    internal: true
+  default: {}
+
+volumes:
+  shard-0: {}
+  shard-1: {}
+  spool: {}

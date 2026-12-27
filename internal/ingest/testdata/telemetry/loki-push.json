@@ -1,0 +1,17 @@
+{
+  "streams": [
+    {
+      "stream": {"job": "storefront", "app": "cart", "region": "eu"},
+      "values": [
+        ["1780315200123456789", "{\"_msg\":\"order submitted\",\"status\":201,\"item\":{\"sku\":\"A-12\"},\"cart_id\":9007199254740993}", {"trace_id":"000102030405060708090a0b0c0d0e0f", "user_id":"u-007"}],
+        ["1780315200123456790", "delayed receipt\nretry scheduled", {"user_id":"u-008"}]
+      ]
+    },
+    {
+      "stream": {"app":"mail", "job":"storefront"},
+      "values": [
+        ["1780315200123456791", "receipt sent ✓"]
+      ]
+    }
+  ]
+}

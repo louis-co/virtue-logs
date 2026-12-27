@@ -1,0 +1,55 @@
+{
+  "kind": "Datasource",
+  "metadata": {
+    "project": "open-vlogs",
+    "name": "open-vlogs"
+  },
+  "spec": {
+    "default": true,
+    "plugin": {
+      "kind": "VictoriaLogsDatasource",
+      "spec": {
+        "proxy": {
+          "kind": "HTTPProxy",
+          "spec": {
+            "url": "http://127.0.0.1:9428",
+            "allowedEndpoints": [
+              {
+                "endpointPattern": "/select/logsql/query",
+                "method": "GET"
+              },
+              {
+                "endpointPattern": "/select/logsql/query",
+                "method": "POST"
+              },
+              {
+                "endpointPattern": "/select/logsql/field_values",
+                "method": "GET"
+              },
+              {
+                "endpointPattern": "/select/logsql/field_values",
+                "method": "POST"
+              },
+              {
+                "endpointPattern": "/select/logsql/field_names",
+                "method": "GET"
+              },
+              {
+                "endpointPattern": "/select/logsql/field_names",
+                "method": "POST"
+              },
+              {
+                "endpointPattern": "/select/logsql/stats_query_range",
+                "method": "GET"
+              },
+              {
+                "endpointPattern": "/select/logsql/stats_query_range",
+                "method": "POST"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

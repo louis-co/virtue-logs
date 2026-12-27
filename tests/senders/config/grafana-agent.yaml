@@ -1,0 +1,23 @@
+server:
+  log_level: warn
+logs:
+  positions_directory: "@DATA@"
+  configs:
+    - name: local
+      clients:
+        - url: "@BASE@/insert/loki/api/v1/push?_msg_field=message&_stream_fields=service"
+          tenant_id: "71:@PROJECT@"
+          batchwait: 300ms
+          backoff_config:
+            min_period: 300ms
+            max_period: 1s
+            max_retries: 5
+      scrape_configs:
+        - job_name: local-checkout
+          static_configs:
+            - targets: [localhost]
+              labels:
+                service: checkout
+                __path__: "@LOG@"
+      target_config:
+        sync_period: 1s

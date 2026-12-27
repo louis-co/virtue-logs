@@ -1,0 +1,12 @@
+agent:
+  enabled: true
+  mode: daemonset
+  tenant:
+    account: 7
+    project: 4
+  daemonset:
+    # Set these only after checking directory access for UID 65532 on each node.
+    logsPath: /var/log/pods
+    statePath: /var/lib/open-vlogs/ovagent
+    discovery: false
+    excludeFilter: 'kubernetes.pod_namespace:="kube-system"'
