@@ -240,4 +240,10 @@ cd tests/browser && npm ci && npx playwright install chromium && npm test
 - Set `OPEN_VLOGS_TEST_REFERENCE_BINARY=/path/to/victoria-logs-prod` and run `go test -count=1 ./...` for optional black-box side-by-side compatibility checks against a local VictoriaLogs release.
 - See [docs/build.md](docs/build.md) for cross-platform release bundles, checksums, and smoke tests, and [docs/readiness.md](docs/readiness.md) for the full release checklist and honest scope boundaries.
 
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
+
 Created in [T3 Code](https://t3.codes).

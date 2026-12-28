@@ -20,6 +20,7 @@ RUN --network=none test "$TARGETOS" = linux \
         -ldflags="-s -w -buildid=" -o /tmp/out/ ./cmd/open-vlogs ./cmd/ovagent
 
 FROM scratch AS runtime
+LABEL org.opencontainers.image.licenses="MIT"
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build --chown=65532:65532 /tmp/rootfs/ /
 USER 65532:65532
