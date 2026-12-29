@@ -240,7 +240,14 @@ func TestVictoriaInsertDisabledAndBounded(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				// Finish each error response before the next request. Otherwise
+				// the transport can race a new dial against connection reuse,
+				// leaving an unused connection pending at server shutdown.
+				_, err = io.Copy(io.Discard, res.Body)
 				res.Body.Close()
+				if err != nil {
+					t.Fatal(err)
+				}
 				if res.StatusCode != code {
 					t.Errorf("%s %s returned %d expected %d", opt, endpoint, res.StatusCode, code)
 				}
