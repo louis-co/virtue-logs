@@ -1,0 +1,12 @@
+{"profile": "burst", "shape": "flat", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 56.799, "input_sha256": "917420f77f1389f3a5d7be104630ae792a6ef1f7d70e62594ddc1e3fe975cc8b"}
+{"profile": "burst", "shape": "objects", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 53.263, "input_sha256": "a3cf2e7c89b0b495dc04716ecb9115ad4e30a9b1b7a8610b2b1c98d0589987bd"}
+{"profile": "burst", "shape": "unicode", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 73.741, "input_sha256": "5a444d35d9b47df41bb1a21405e8ef2ddfc93cf8c4ef90591fb349f37ae3cb76"}
+{"profile": "burst", "shape": "churn", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 67.145, "input_sha256": "287e7f02d52e2e81d1748cea24bd6d31e5c8184d19a086ecb667b65005df6b69"}
+{"profile": "burst", "shape": "wide", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 193.315, "input_sha256": "18c85384044039454ba31194e21127e3a0759f1318065271748a22fd1e0a3c79"}
+{"profile": "burst", "shape": "deep", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 78.524, "input_sha256": "69b778a19d71bff05207da9df5892acf9ecb2fc6fe1c61b4b3ae145eb16bc854"}
+{"profile": "burst", "shape": "streams", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 44.1, "input_sha256": "3e735291f92e9dd56c32ac1e57a2656199ca63b5141b464ede0afc9fa08a96b8"}
+{"profile": "burst", "shape": "mixed", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 79.549, "input_sha256": "b10734d5cef89a99303521e5a3c8fc4f03fdad678f8922a397135bc3bbab54df"}
+{"profile": "burst", "shape": "numbers", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 78.267, "input_sha256": "0798c01436525bad5517f2db325a6ea89260134aa5e00e45fefd8f75e05cb9d3"}
+{"profile": "burst", "shape": "timestamps", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 107.813, "input_sha256": "2375b442a854302fbab55868e64bc8dec4dbc31effb33c293b776317fb04cf03"}
+{"profile": "burst", "shape": "long", "rows": 80, "batches": 1, "skipped": 0, "ack_ms": 209.531, "input_sha256": "64f39de35eb8b92174105b789b734e26da2ad07ac4710e69894bda9e643b6d19"}
+{"profile": "burst", "shape": "duplicates", "rows": 96, "batches": 1, "skipped": 0, "ack_ms": 56.58, "input_sha256": "39b36f98134288b9dbf5194ba0ca0a1957bd0cff56fab4ffcdd27596f0da89f6"}
