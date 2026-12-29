@@ -26,7 +26,9 @@
 
 ## Benchmarks
 
-Head-to-head single-node comparisons against **VictoriaLogs v1.57.0** on identical HTTP request bodies (Apple M6, 16 GiB RAM, 8 CPUs, reversed run orders). All raw reports live in [docs/measurements/c720c34/](docs/measurements/c720c34/).
+**Results depend on the workload.** On [one million public JSONBench Bluesky events under Linux](docs/linux-jsonbench.md), Virtue ingested 184k rows/s at launch and 288k with the [nested array fix](https://github.com/louis-co/virtue-logs/pull/4). VictoriaLogs v1.57.0 reached 465k. The patched build used less peak memory during ingestion, more during queries and about 4% more disk. It was faster on four of five warm queries.
+
+The charts below use **generated structured logs on macOS** for the throughput and query tests. They compare single-node runs against **VictoriaLogs v1.57.0** on identical HTTP request bodies (Apple M6, 16 GiB RAM, 8 CPUs, reversed run orders). The macOS reports live in [docs/measurements/c720c34/](docs/measurements/c720c34/).
 
 ### 4.8M Structured Events — Ingestion & Efficiency
 

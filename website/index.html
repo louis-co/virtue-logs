@@ -583,6 +583,7 @@
 
   <!-- ==================== TAB 1: OVERVIEW ==================== -->
   <section class="panel active" data-tab="overview">
+    <div class="callout"><div><strong>Workload matters.</strong> The 4.8M-row charts use generated logs on macOS. On one million public Bluesky events under Linux, Virtue reached 184k rows/s at launch and 288k with the nested array fix. VictoriaLogs reached 465k. <a href="https://github.com/louis-co/virtue-logs/blob/main/docs/linux-jsonbench.md">Linux results and method</a></div></div>
     <div class="kpi-grid">
       <div class="kpi">
         <span class="kpi-label">Batched Ingest</span>
@@ -714,12 +715,13 @@
 
     <div class="callout callout-win overview-only-hint" style="margin-bottom:0;">
       <span class="ico ico-win" style="margin-top:2px;">→</span>
-      <div><strong>Bottom line:</strong> Virtue Logs is a drop-in API upgrade for <strong>self-hosted teams using batched ingestion</strong> who want crash-safe writes, lower disk/RAM bills, and built-in auth/mTLS/alerting. Stay on VictoriaLogs if you need unbatched serial micro-latency, vendor support/SLA, or a native Kubernetes Operator. Use the tabs above to inspect every benchmark, parity row, semantic difference, and drawback.</div>
+      <div><strong>Before switching</strong>, replay your own logs with the batch sizes and durability settings you plan to use. Check storage size, peak memory during both ingestion and queries, and restart counts. Serial single-event writes are particularly sensitive to disk sync latency.</div>
     </div>
   </section>
 
   <!-- ==================== TAB 2: BENCHMARKS ==================== -->
   <section class="panel" data-tab="benchmarks">
+    <div class="callout"><div><strong>Workload matters.</strong> The 4.8M-row charts use generated logs on macOS. On one million public Bluesky events under Linux, Virtue reached 184k rows/s at launch and 288k with the nested array fix. VictoriaLogs reached 465k. <a href="https://github.com/louis-co/virtue-logs/blob/main/docs/linux-jsonbench.md">Linux results and method</a></div></div>
     <div class="grid-2">
       <div class="card">
         <div class="sec-head">
