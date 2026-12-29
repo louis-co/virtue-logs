@@ -1,0 +1,11 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/louis-co/open-vlogs/internal/store
+cpu: Apple M6
+BenchmarkPrepareSingleRow-12    	 1726784	       343.5 ns/op	     368 B/op	       6 allocs/op
+BenchmarkPrepareSingleRow-12    	 1770700	       338.7 ns/op	     368 B/op	       6 allocs/op
+BenchmarkPrepareSingleRow-12    	 1771296	       338.8 ns/op	     368 B/op	       6 allocs/op
+BenchmarkPrepareSingleRow-12    	 1778418	       337.6 ns/op	     368 B/op	       6 allocs/op
+BenchmarkPrepareSingleRow-12    	 1775109	       337.8 ns/op	     368 B/op	       6 allocs/op
+PASS
+ok  	github.com/louis-co/open-vlogs/internal/store	3.115s

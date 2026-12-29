@@ -1,5 +1,7 @@
 # Reproducing the storage tests
 
+The [synchronous small-write comparison](small-writes.md) measures single-event HTTP latency and throughput with 1–64 writers and verifies every row after restart.
+
 The [portability and batching tests](portability.md) check restarts across macOS, Linux and FreeBSD, exercise changing schemas and compare single-event writes with larger batches.
 
 The [Linux JSONBench replay](linux-jsonbench.md) compares two Virtue revisions and VictoriaLogs on one million real Bluesky events, with five queries and a count check after restart.
