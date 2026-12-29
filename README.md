@@ -111,7 +111,7 @@ flowchart LR
     SEL --> C4
 ```
 
-### Why Acknowledged Writes Survive Immediate Crashes
+### How default local writes survive a process crash
 
 ```mermaid
 sequenceDiagram
@@ -124,11 +124,13 @@ sequenceDiagram
     H->>W: Append checksummed frame (shared group-commit)
     W->>W: fsync() to local disk
     W-->>H: Durable sequence committed
-    H-->>C: HTTP 200 OK (100% crash-safe on local disk)
+    H-->>C: HTTP 200 OK with ingested and skipped counts
     Note over W,P: Rows are immediately searchable while pending
     W->>P: Background compression (typed cols, templates, Bloom filters)
     P->>P: Atomic manifest swap per UTC day partition
 ```
+
+Check [both count headers](docs/sources/json.md#check-a-json-lines-receipt) on HTTP 200. Invalid lines and out-of-window timestamps can be skipped. Writes commit in batches per UTC day, so retries can duplicate rows.
 
 > Need VictoriaLogs-style in-memory acknowledgements instead? Pass `-storage.durability=buffered` on a standalone node (see [persistence tradeoffs](docs/operations.md#buffered-local-ingestion)).
 

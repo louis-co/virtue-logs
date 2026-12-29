@@ -40,6 +40,12 @@ curl -fsS --data-urlencode 'query=demo:="json-senders"' "$base/select/logsql/que
 
 A fresh tenant should return five matching rows in any order. Check that `elapsed_ms` is the string `12`, `retry` is `false`, the file path is searchable as `log.file.path`, `canary` has the value `no_label_value`, and `event.source` remains distinct from `source`. Replaying the example deliberately appends five more rows.
 
+## Check a JSON Lines receipt
+
+A mixed upload to `/insert/jsonline` keeps valid events on both sides of a malformed line. If at least one line succeeds, expect HTTP 200 and inspect **both** count headers. For mixed uploads, `X-Open-VLogs-First-Invalid` gives the first invalid line number (starting at 1) and a short reason without its contents. A body containing only malformed records returns 400. On a local server, even a 200 with zero ingested rows is possible when every timestamp falls outside the ingestion window. Check the [time limits and durability mode](../operations.md) before importing historical data.
+
+Keep the source until you reconcile the rows. Counts do not identify individual events. Replaying a whole request after partial success, a timeout or a later write failure can duplicate earlier commits. Use a stable event ID to find missing events and resend only those. The server does not deduplicate by ID.
+
 ## Choose a sender
 
 | Sender | Destination | Configuration |

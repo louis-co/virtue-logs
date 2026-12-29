@@ -415,11 +415,13 @@ func (db *DB) write(ctx context.Context, t logdata.Tenant, rows []logdata.Row, s
 	}
 	minTS, maxTS := db.IngestBounds()
 	groups := make(map[string][]logdata.Row)
+	dropped := 0
 	var last int64 = -1
 	var day string
 	for _, r := range rows {
 		if r.Time < minTS {
 			db.expired.Add(1)
+			dropped++
 			if strict {
 				return errors.New("event timestamp before local retention window")
 			}
@@ -427,6 +429,7 @@ func (db *DB) write(ctx context.Context, t logdata.Tenant, rows []logdata.Row, s
 		}
 		if r.Time > maxTS {
 			db.future.Add(1)
+			dropped++
 			if strict {
 				return errors.New("event timestamp after local ingestion window")
 			}
@@ -446,7 +449,11 @@ func (db *DB) write(ctx context.Context, t logdata.Tenant, rows []logdata.Row, s
 		}
 		groups[day] = append(groups[day], r)
 	}
-	return db.writeDays(ctx, t, groups)
+	err := db.writeDays(ctx, t, groups)
+	if err == nil && dropped != 0 {
+		logdata.RecordTimeDrops(ctx, dropped)
+	}
+	return err
 }
 
 func (db *DB) Flush() error {
