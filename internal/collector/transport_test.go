@@ -112,6 +112,11 @@ func TestProxyCONNECT(t *testing.T) {
 					w.WriteHeader(502)
 					return
 				}
+				// After Hijack, proxy.Close no longer waits for this handler.
+				// Register before handing off the connection so Wait cannot
+				// race with the first Add or return while the relay is live.
+				wg.Add(1)
+				defer wg.Done()
 				front, _, err := w.(http.Hijacker).Hijack()
 				if err != nil {
 					back.Close()
@@ -120,7 +125,7 @@ func TestProxyCONNECT(t *testing.T) {
 				}
 				connects.Add(1)
 				io.WriteString(front, "HTTP/1.1 200 Connection Established\r\n\r\n")
-				wg.Go(func() { relaySocket(front, back) })
+				relaySocket(front, back)
 			}))
 			proxy.Config.ErrorLog = log.New(io.Discard, "", 0)
 			if secure {
