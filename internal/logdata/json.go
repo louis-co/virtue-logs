@@ -182,6 +182,7 @@ type scalarObject struct {
 	pos, count, values int
 	nested             bool
 	rewrite            bool
+	nestedArrays       [][]byte // canonical values in document order
 	// In packed mode, previously validated keys are hints for locating the
 	// closing quote. The caller checks every full path, including object and
 	// null entries, for duplicates before publishing any scalar spans.
@@ -382,7 +383,7 @@ func (p *scalarObject) object(depth int) bool {
 				return false
 			}
 			m.kind, m.v1 = kind, uint32(p.pos)
-			if kind == rewriteArray {
+			if kind == rewriteArray || kind == nestedArray {
 				p.rewrite = true
 			}
 		case '"':

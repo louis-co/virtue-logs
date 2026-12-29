@@ -10,13 +10,16 @@ const (
 	escapedString
 	canonicalArray
 	rewriteArray
+	nestedArray
 )
 
 // scalarArray checks all elements and separators. Escaped strings must
 // pass normalizeScalarArray before acceptance. A compact scalar array has
 // the same spelling after a UseNumber round trip unless a string requires
-// escaping or unescaping. Other shapes use the general decoder.
+// escaping or unescaping. Decode complex arrays in isolation so the rest
+// of the row and batch can stay packed.
 func (p *scalarObject) scalarArray() (uint8, bool) {
+	opening := p.pos
 	p.pos++ // opening bracket
 	kind := canonicalArray
 	for first := true; ; first = false {
@@ -42,6 +45,8 @@ func (p *scalarObject) scalarArray() (uint8, bool) {
 			} else if kind == canonicalArray && bytes.IndexAny(p.src[text:p.pos-1], "<>&\u2028\u2029") >= 0 {
 				kind = rewriteArray
 			}
+		case '[', '{':
+			return p.decodeNestedArray(opening)
 		case 't', 'f', 'n':
 			if !p.literal(c) {
 				return 0, false
@@ -68,11 +73,38 @@ func (p *scalarObject) scalarArray() (uint8, bool) {
 	}
 }
 
+// Decode from the opening bracket, including any scalar prefix. InputOffset
+// leaves the enclosing object scanner responsible for the next separator.
+// Use the same key ordering, duplicate resolution and number spelling as
+// decodeJSON followed by Flatten.
+func (p *scalarObject) decodeNestedArray(opening int) (uint8, bool) {
+	dec := json.NewDecoder(bytes.NewReader(p.src[opening:]))
+	dec.UseNumber()
+	var values []any
+	if err := dec.Decode(&values); err != nil {
+		return 0, false
+	}
+	raw, err := json.Marshal(values)
+	if err != nil {
+		return 0, false
+	}
+	p.pos = opening + int(dec.InputOffset())
+	p.nestedArrays = append(p.nestedArrays, raw)
+	return nestedArray, true
+}
+
 // normalizedValues keeps original offsets valid for keys and unchanged
 // values. Only this request's private scratch grows. The reader can reuse
 // its input immediately and no output batch references the scratch.
 func (p *JSONPacker) normalizedValues(scan *scalarObject) []byte {
 	src := scan.src
+	// Decoding a subarray alone omits enclosing object levels from the
+	// standard decoder's depth check. Validate the full line once for
+	// inputs large enough to approach its 10,000-level nesting limit.
+	if len(scan.nestedArrays) > 0 && len(src) >= 20000 && !json.Valid(src) {
+		return nil
+	}
+	arrays := scan.nestedArrays
 	buf := append(p.scratch[:0], src...)
 	for i := range scan.count {
 		m := &scan.members[i]
@@ -83,6 +115,9 @@ func (p *JSONPacker) normalizedValues(scan *scalarObject) []byte {
 			if buf == nil {
 				return nil
 			}
+		case nestedArray:
+			buf = append(buf, arrays[0]...)
+			arrays = arrays[1:]
 		case rewriteArray:
 			raw, err := normalizeScalarArray(src[m.v0:m.v1])
 			if err != nil {
