@@ -1,10 +1,7 @@
-//go:build linux || darwin
-
 package benchserver
 
 import (
 	"os"
-	"runtime"
 	"syscall"
 )
 
@@ -16,8 +13,5 @@ func peakRSS(p *os.ProcessState) int64 {
 	if !ok {
 		return 0
 	}
-	if runtime.GOOS == "darwin" {
-		return int64(r.Maxrss)
-	}
-	return int64(r.Maxrss) * 1024
+	return int64(r.Maxrss)
 }
