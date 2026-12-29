@@ -226,6 +226,20 @@ class Dataset:
         ]
 
 
+def linux_peak_rss(pid):
+    # Linux wait4 can include the driver's RSS from before exec. VmHWM
+    # belongs to the server's address space and disappears on exit.
+    for line in PATH(f"/proc/{pid}/status").read_bytes().splitlines():
+        if line.startswith(b"VmHWM:"):
+            fields = line.split()
+            if len(fields) == 3 and fields[2] == b"kB" and fields[1].isdigit():
+                kb = int(fields[1])
+                if 0 < kb < 1 << 53:
+                    return kb * 1024
+            break
+    raise ValueError(f"missing or invalid VmHWM for server pid {pid}")
+
+
 class Node:
     def __init__(self, name, executable, root, flags, cpus):
         self.name, self.bin, self.root, self.flags, self.cpus = (
@@ -303,8 +317,13 @@ class Node:
             connection.close()
         self.connections.clear()
         self.clients = threading.local()
-        # wait4 gives the peak and CPU usage of this server, even for a
-        # sub-second ingestion run. A sampler can miss such short bursts.
+        # Always stop and reap the server, even if procfs is unavailable.
+        rss_error = None
+        if sys.platform == "linux":
+            try:
+                peak_rss = linux_peak_rss(self.proc.pid)
+            except (OSError, ValueError) as exc:
+                rss_error = exc
         os.kill(self.proc.pid, signal.SIGINT)
         deadline = time.monotonic() + 90
         while True:
@@ -319,8 +338,12 @@ class Node:
         self.proc.returncode = os.waitstatus_to_exitcode(status)
         if self.proc.returncode != 0:
             raise RuntimeError(f"{self.name} exited {self.proc.returncode}")
+        if rss_error is not None:
+            raise RuntimeError("cannot measure server peak RSS") from rss_error
+        if sys.platform != "linux":
+            peak_rss = usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)
         return {
-            "peak_rss": usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024),
+            "peak_rss": peak_rss,
             "cpu_seconds": round(usage.ru_utime + usage.ru_stime, 4),
         }
 
@@ -341,7 +364,8 @@ class Node:
         resp = c.getresponse()
         content = resp.read()
         if (
-            resp.status not in (200, 204)
+            resp.getheader("X-Open-VLogs-Skipped", "0") != "0"
+            or resp.status not in (200, 204)
             or resp.getheader("VL-Partial-Response", "false") != "false"
         ):
             raise RuntimeError(f"{self.name} {path} {resp.status} {content!r:.300}")

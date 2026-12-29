@@ -52,7 +52,7 @@ For each element of `arms`, inspect `target` for version and binary hash, then `
 | `ack_rows_per_s` | Successfully acknowledged live rows divided by wall time from the barrier through the last write response. |
 | `through_flush_rows_per_s` | Same numerator divided by wall time through completion of all workers and `/internal/force_flush`. `post_write_drain_ms` and `force_flush_ms` separate the remaining client work from the flush. Exact post-flush checks and restart are timed outside this rate. |
 
-`mixed_process` and `restart_process` give per-server user and system CPU milliseconds. On Linux and macOS they include peak resident bytes. The first process includes startup, preparation, measured traffic, post-flush checks and shutdown. The second includes recovery and the full audit. Neither includes the Go driver's CPU or memory. `data_bytes_after_shutdown` sums regular file lengths before reopening the store. No host-level cache eviction or forced merging takes place.
+`mixed_process` and `restart_process` give per-server user and system CPU milliseconds. On Linux and macOS they include peak resident bytes. On Linux, peak RSS comes from `/proc/<pid>/status` (VmHWM) immediately before shutdown. This excludes the driver’s pre-exec footprint and can miss a higher peak during shutdown. On macOS it includes shutdown. The first process includes startup, preparation, measured traffic, post-flush checks and shutdown. The second includes recovery and the full audit. Neither includes the Go driver's CPU or memory. `data_bytes_after_shutdown` sums regular file lengths before reopening the store. No host-level cache eviction or forced merging takes place.
 
 ## Repeat at another load
 

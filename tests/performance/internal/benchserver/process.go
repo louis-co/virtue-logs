@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -175,6 +176,12 @@ func Start(ctx context.Context, t Target, dir string, cpus, clients int, flushIn
 
 func (s *Server) Stop() (Usage, error) {
 	s.Client.CloseIdleConnections()
+	var rss int64
+	var rssErr error
+	if runtime.GOOS == "linux" {
+		rss, rssErr = linuxPeakRSS(s.cmd.Process.Pid)
+	}
+	// Reap the child even if the measurement failed.
 	_ = s.cmd.Process.Signal(os.Interrupt)
 	select {
 	case <-s.done:
@@ -184,7 +191,10 @@ func (s *Server) Stop() (Usage, error) {
 		return Usage{}, errors.New("graceful exit timed out")
 	}
 	p := s.cmd.ProcessState
-	return Usage{UserMS: float64(p.UserTime()) / float64(time.Millisecond), SystemMS: float64(p.SystemTime()) / float64(time.Millisecond), PeakRSS: peakRSS(p)}, s.exitErr
+	if runtime.GOOS != "linux" {
+		rss = peakRSS(p)
+	}
+	return Usage{UserMS: float64(p.UserTime()) / float64(time.Millisecond), SystemMS: float64(p.SystemTime()) / float64(time.Millisecond), PeakRSS: rss}, errors.Join(s.exitErr, rssErr)
 }
 
 func Form(query string) []byte {
