@@ -83,7 +83,8 @@ func (s *Server) HTTP(protocol string, handler func(*Batch, http.ResponseWriter,
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-		b := s.NewBatch(r.Context(), protocol, t, opts)
+		ctx, drops := logdata.TrackTimeDrops(r.Context())
+		b := s.NewBatch(ctx, protocol, t, opts)
 		// Only explicitly supported wire formats may acknowledge a field
 		// drop. Native replication, receipts and forced fields stay strict.
 		switch protocol {
@@ -113,8 +114,9 @@ func (s *Server) HTTP(protocol string, handler func(*Batch, http.ResponseWriter,
 		if protocol != "nativemultitenant" && protocol != "internalinsert" {
 			b.Tenant.SetHeaders(w.Header())
 		}
-		w.Header().Set("X-Open-VLogs-Ingested", strconv.Itoa(b.received))
-		w.Header().Set("X-Open-VLogs-Skipped", strconv.Itoa(b.skipped))
+		dropped := int(drops.Load())
+		w.Header().Set("X-Open-VLogs-Ingested", strconv.Itoa(b.received-dropped))
+		w.Header().Set("X-Open-VLogs-Skipped", strconv.Itoa(b.skipped+dropped))
 		if writeErr == ErrStreamConflict {
 			http.Error(w, ErrStreamConflict.Error(), http.StatusServiceUnavailable)
 			return

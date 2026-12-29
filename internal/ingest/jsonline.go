@@ -172,6 +172,18 @@ func jsonLines(b *Batch, w http.ResponseWriter, r *http.Request) error {
 			if err != errJSONLineLimit && err != errTooManyFields {
 				b.invalidLines++
 			}
+			if lastErr == nil {
+				// A mixed upload has no error body. Bound diagnostics to one
+				// line and never echo sender-controlled values into headers.
+				reason := "invalid record"
+				switch err {
+				case errJSONLineLimit:
+					reason = "line too long"
+				case errTooManyFields:
+					reason = "too many fields"
+				}
+				w.Header().Set("X-Open-VLogs-First-Invalid", fmt.Sprintf("line %d: %s", reader.line, reason))
+			}
 			lastErr = fmt.Errorf("jsonline line %d: %w", reader.line, err)
 			b.Skip(lastErr)
 			continue
