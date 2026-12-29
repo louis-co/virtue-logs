@@ -48,6 +48,7 @@ func TestPackedJSONArrayRoles(t *testing.T) {
 		`{"time_us":1704153600020123,"kind":"commit","commit":{"collection":"like","operation":"create","record":{"subject":{"cid":"c","uri":"at://subject"}}}}`,
 		`{"time_us":1704153600030123,"kind":"commit","commit":{"collection":"post","operation":"update","record":{"langs":["fr","en"],"text":"quoted \"message\"\nupdated"}}}`,
 		`{"_msg":"line\nbreak"}`, `{"_msg":"\ud800","api":"\u2603"}`,
+		`{"a":[{"x":1,"x":2}]}`, `{"a":[123,[false],{"b":3}]}`,
 		`{"a":[1,2],"b":"new"}`,
 		`{"a":[1,-0,900719925474099312345,1.230e+004,null,false,true,"A","🤌"],"api":"hello"}`,
 		`{"a":[ 1, -0, 900719925474099312345, 1.230e+004, null, false, true, "A", "🤌" ],"api":"hello"}`,
@@ -89,7 +90,6 @@ func TestPackedJSONArrayBoundaryInputs(t *testing.T) {
 	for _, line := range []string{
 		`{"a":[1],"a":[2]}`, `{"a":["x"],"\u0061":[] }`,
 		`{"a":[false],"a":null}`, `{"a":{"v":[]},"a":[]}`,
-		`{"a":[{"x":1,"x":2}]}`, `{"a":[123,[false],{"b":3}]}`,
 		`{"a":[],"_stream_id":"ignore"}`,
 	} {
 		c := packingTest{body: []byte(good + line + "\n" + good)}
@@ -141,6 +141,24 @@ func TestPackedJSONArrayVariations(t *testing.T) {
 			if _, err := logdata.ParseStream(row.Fields["_stream"]); err != nil {
 				t.Fatal(err)
 			}
+		}
+	}
+}
+
+func TestPackedNestedArrayIsolation(t *testing.T) {
+	const good = "{\"_msg\":\"keep\"}\n"
+	const nested = "{\"a\":[0,{\"z\":1e9999,\"a\":[true,\"\\u003c\"]}],\"b\":[[1]],\"c\":[ \"x\" ]}\n"
+	for _, offset := range []int{0, 500, 1023} {
+		body := strings.Repeat(good, offset) + nested + strings.Repeat(good, 1023-offset)
+		c := packingTest{body: []byte(body), query: "?_stream_fields=a,b"}
+		c.compare(t, 1024)
+	}
+	for _, bad := range []string{
+		"[{},]", "[{},[1,]]", "[{},true]false", "[{\"x\":01}]", strings.Repeat("[", 10000) + strings.Repeat("]", 10000),
+	} {
+		c := packingTest{body: []byte(good + "{\"a\":" + bad + "}\n" + good)}
+		if got := c.compare(t, 2); got.metrics.Invalid != 1 {
+			t.Fatal(got.metrics)
 		}
 	}
 }

@@ -38,7 +38,7 @@ func TestPackedValueScratch(t *testing.T) {
 }
 
 // Check the scanner independently of HTTP and field mapping. Every valid
-// flat array must produce exactly the bytes returned by the ordinary
+// array must produce exactly the bytes returned by the ordinary
 // UseNumber decoder and Marshal, including the spelling of its numbers.
 func checkScalarArray(t testing.TB, raw []byte) {
 	t.Helper()
@@ -50,16 +50,13 @@ func checkScalarArray(t testing.TB, raw []byte) {
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.UseNumber()
 	want := json.Valid(raw) && d.Decode(&values) == nil
-	for _, item := range values {
-		switch item.(type) {
-		case []any, map[string]any:
-			want = false
-		}
-	}
 	s := scalarObject{src: raw}
 	kind, ok := s.scalarArray()
 	ok = ok && s.pos == len(raw)
 	result := raw
+	if ok && kind == nestedArray {
+		result = s.nestedArrays[0]
+	}
 	if ok && kind == rewriteArray {
 		var err error
 		result, err = normalizeScalarArray(raw)
@@ -93,7 +90,7 @@ func checkJSONString(t testing.TB, raw []byte) {
 
 func TestScalarArrayMutations(t *testing.T) {
 	for _, s := range []string{
-		`["en"]`, `["a",1.000e-9,true,false,null,"<>&"]`, `["\uD800","/","\/"]`,
+		`[{"b":0,"a":[1,2]}]`, `["en"]`, `["a",1.000e-9,true,false,null,"<>&"]`, `["\uD800","/","\/"]`,
 		`[ "\n", 3 , -0.00 , "🙂" ]`, `[" "," ","©","🚲"]`,
 	} {
 		src := []byte(s)

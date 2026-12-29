@@ -242,10 +242,10 @@ func TestPackedJSONFallback(t *testing.T) {
 		})
 	}
 	for _, second := range []string{
-		`{"a":[1,{"nested":true}],"b":"new"}`, `{"a":"first","a":"last"}`,
+		`{"a":"first","a":"last"}`,
 		`{"obj":{"old":1},"obj":{"new":2}}`, `{"obj":1,"obj":null}`,
 		`{"a":"1","\u0061":"2"}`, `{"b\u006fdy":"hi"}`,
-		`{"a":[[1,2]]}`, `{"":"dropped","ok":true}`, `{"_stream_id":"not_trusted"}`,
+		`{"":"dropped","ok":true}`, `{"_stream_id":"not_trusted"}`,
 		`{"_stream":"{}","_msg":"replayed"}`, `{"_msg":"before","body":"after"}`,
 		`{"a":{"b":{"c":{"d":{"e":{"f":{"g":{"h":{"i":true}}}}}}}}}`,
 	} {
@@ -296,10 +296,10 @@ func TestPackedJSONBoundaries(t *testing.T) {
 		packed []int
 	}{
 		{"lateArray", strings.Repeat(good, 1023) + "{\"a\":[1,2]}\n" + strings.Repeat(good, 1025), 0, []int{1024, 1024, 1}},
-		{"lateNestedArray", strings.Repeat(good, 1023) + "{\"a\":[[1,2]]}\n" + strings.Repeat(good, 1025), 0, []int{1024, 1}},
+		{"lateNestedArray", strings.Repeat(good, 1023) + "{\"a\":[[1,2]]}\n" + strings.Repeat(good, 1025), 0, []int{1024, 1024, 1}},
 		{"skippedLine", strings.Repeat(good, 1023) + "{\n" + good + good, 0, []int{1024, 1}},
 		{"sticky", strings.Repeat(good, 3000), 2, []int{1024, 1024}},
-		{"stickyAfterExpansion", strings.Repeat(good, 2011) + "{\"a\":[{}]}\n" + strings.Repeat(good, 2010), 2, []int{1024}},
+		{"stickyAfterExpansion", strings.Repeat(good, 2011) + "{\"a\":1,\"a\":2}\n" + strings.Repeat(good, 2010), 2, []int{1024}},
 		{"failedFinal", strings.Repeat(good, 17), 1, []int{17}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
