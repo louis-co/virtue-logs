@@ -196,7 +196,8 @@ func TestGroupWaitPolicy(t *testing.T) {
 	}{
 		{name: "first write", bytes: 300},
 		{name: "serial", writers: 1, bytes: 300, last: 4 * time.Millisecond},
-		{name: "slow", writers: 4, bytes: 300, last: 4 * time.Millisecond, want: maxGroupDelay},
+		{name: "slow small", writers: 4, bytes: 300, last: 4 * time.Millisecond, want: 2 * maxGroupDelay},
+		{name: "slow large", writers: 4, bytes: (16 << 10) + 1, last: 4 * time.Millisecond, want: maxGroupDelay},
 		{name: "queued", writers: 4, bytes: 300, last: 4 * time.Millisecond, queued: true, want: 2 * maxGroupDelay},
 		{name: "moderate", writers: 4, bytes: 300, last: time.Millisecond, want: 200 * time.Microsecond},
 		{name: "fast", writers: 4, bytes: 300, last: 300 * time.Microsecond},

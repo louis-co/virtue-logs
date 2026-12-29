@@ -60,6 +60,11 @@ func (g *Gate) Enter(ctx context.Context, limit int, wait time.Duration) error {
 		return ctx.Err()
 	}
 }
+
+// Full is a snapshot for callers already holding a slot. It is only a
+// scheduling hint, never a substitute for Enter.
+func (g *Gate) Full() bool { return len(g.slots) == cap(g.slots) }
+
 func (g *Gate) Leave() { g.active.Add(-1); <-g.slots }
 func (g *Gate) Stats() Stats {
 	return Stats{Active: g.active.Load(), Waiting: g.waiting.Load(), Queued: g.queued.Load(), Timeouts: g.timeouts.Load(), QueueTime: time.Duration(g.elapsed.Load())}

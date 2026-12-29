@@ -22,3 +22,16 @@ func (s *Server) enter(ctx context.Context) error {
 	return s.gate.Enter(ctx, s.Capacity(), wait)
 }
 func (s *Server) Queue() admission.Stats { return s.gate.Stats() }
+
+// EnableSmallCommits lets fully parsed, small local writes share a WAL sync
+// without occupying all the parser slots. An explicit limit always bounds
+// entire requests. Configure once, before starting the listeners.
+func (s *Server) EnableSmallCommits() {
+	if s.MaxConcurrent == 0 {
+		s.smallCommits = make(chan struct{}, 32)
+	}
+}
+
+func (s *Server) SmallCommits() (active, capacity int) {
+	return len(s.smallCommits), cap(s.smallCommits)
+}

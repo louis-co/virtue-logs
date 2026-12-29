@@ -35,6 +35,7 @@ func TestExposition(t *testing.T) {
 		"vl_storage_rows 1\n", "vl_storage_blocks 1\n", "vl_storage_log_min_timestamp_seconds ", "vl_storage_log_max_timestamp_seconds ",
 		"# TYPE vl_storage_per_query_found_rows histogram\n",
 		"vl_storage_per_query_processed_rows_count 3\n", "vl_storage_per_query_processed_blocks_count 3\n",
+		"open_vlogs_small_commit_active 0\n", "open_vlogs_small_commit_capacity 32\n",
 		"open_vlogs_wal_syncs_total 1\n", "open_vlogs_wal_transactions_total 1\n",
 		`vl_http_requests_total{path="/insert/jsonline"} 3`, `vl_http_errors_total{path="/insert/jsonline"} 1`,
 		`vl_http_request_duration_seconds_count{path="/select/logsql/query"} 3`,

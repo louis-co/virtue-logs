@@ -118,7 +118,7 @@ func (o *options) flags(fs *flag.FlagSet) {
 	fs.BoolVar(&c.EnableDelete, "delete.enable", false, "enable asynchronous log deletion")
 	fs.BoolVar(&c.LogNewStreams, "logNewStreams", false, "log new stream labels")
 	fs.BoolVar(&c.LogRows, "logIngestedRows", false, "log ingested rows (may contain private data)")
-	fs.IntVar(&s.MaxConcurrent, "maxConcurrentInserts", 0, "concurrent HTTP and gRPC insert slots, default twice available CPUs")
+	fs.IntVar(&s.MaxConcurrent, "maxConcurrentInserts", 0, "hard limit for HTTP and gRPC inserts, default twice available CPUs plus up to 32 small local sync commits")
 	fs.Func("insert.maxQueueDuration", "maximum wait for an insert slot, default 1m", duration(&s.MaxQueueDuration))
 	fs.IntVar(&s.InternStringMaxLen, "internStringMaxLen", 500, "maximum byte length of strings shared within an ingestion batch")
 	fs.DurationVar(&s.InternStringCacheExpireDuration, "internStringCacheExpireDuration", 6*time.Minute, "maximum lifetime of batch-local string caches")

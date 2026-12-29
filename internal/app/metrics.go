@@ -108,6 +108,9 @@ func admissionMetrics(r *metrics.Report, op, prefix string, capacity int, s admi
 func (a *App) ingestMetrics(r *metrics.Report) {
 	s := a.cfg.Ingest
 	admissionMetrics(r, "insert", "vm_concurrent_insert", s.Capacity(), s.Queue())
+	active, capacity := s.SmallCommits()
+	r.Gauge("open_vlogs_small_commit_active", "Small inserts holding a separate commit slot.", active)
+	r.Gauge("open_vlogs_small_commit_capacity", "Separate slots for small local inserts awaiting commit.", capacity)
 	m, excess := s.MetricsByReason()
 	r.Counter("vl_rows_dropped_total", "Rows skipped by reason.", excess, "reason", "too_many_fields")
 	for _, name := range slices.Sorted(maps.Keys(m)) {

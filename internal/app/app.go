@@ -179,6 +179,9 @@ func New(cfg Config) (*App, error) {
 			return cfg.LogRows || cfg.LogNewStreams || (until != 0 && until > time.Now().Unix())
 		}
 		if localWriter && cfg.Ingest.WritePacked == nil {
+			if cfg.Cluster == nil && !cfg.DB.Buffered() {
+				cfg.Ingest.EnableSmallCommits()
+			}
 			cfg.Ingest.WritePacked = func(ctx context.Context, t logdata.Tenant, p *logdata.PackedRows) error {
 				err := cfg.DB.WritePacked(ctx, t, p)
 				if err == nil && track() {
