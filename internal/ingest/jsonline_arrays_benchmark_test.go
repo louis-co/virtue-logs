@@ -44,7 +44,10 @@ func jetstreamRequests(t testing.TB) ([][]byte, int) {
 }
 
 func BenchmarkJSONLineArrays(b *testing.B) {
-	for _, kind := range []string{"Jetstream", "Languages", "Scalars", "Normalized", "Escaped", "NestedFallback"} {
+	for _, kind := range []string{
+		"Jetstream", "Languages", "Scalars", "Normalized", "Escaped", "NestedFallback",
+		"Plain1000", "ObjectFirst", "ObjectMiddle", "ObjectLast",
+	} {
 		b.Run(kind, func(b *testing.B) {
 			target := jetstreamInsert
 			n := 512
@@ -62,10 +65,24 @@ func BenchmarkJSONLineArrays(b *testing.B) {
 				if kind == "Escaped" {
 					target += "&_msg_field=commit.record.message"
 				}
+				// Compare one array of objects per thousand rows with the same
+				// batch without arrays. Position matters if parsing falls back
+				// to maps for the rest of a request.
+				at, rareObject := map[string]int{
+					"Plain1000": -1, "ObjectFirst": 0, "ObjectMiddle": 500, "ObjectLast": 999,
+				}[kind]
+				if rareObject {
+					n = 1000
+					value = `"status":200`
+				}
 				var buf strings.Builder
 				for i := range n {
+					fields := value
+					if rareObject && i == at {
+						fields += `,"items":[{"key":"text","rank":17}]`
+					}
 					fmt.Fprintf(&buf, `{"kind":"commit","time_us":%d,"commit":{"operation":"create","collection":"post","rkey":"key-%d","record":{%s}}}`+"\n",
-						int64(1704153600000123)+int64(i)*1000, i, value)
+						int64(1704153600000123)+int64(i)*1000, i, fields)
 				}
 				bodies = [][]byte{[]byte(buf.String())}
 			}

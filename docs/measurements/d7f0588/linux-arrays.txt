@@ -1,0 +1,24 @@
+goos: linux
+goarch: arm64
+pkg: github.com/louis-co/open-vlogs/internal/ingest
+BenchmarkJSONLineArrays/Plain1000-2         	    2126	    269326 ns/op	 511.98 MB/s	       100.0 packed%	   3712972 rows/s	  338788 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    2210	    272512 ns/op	 506.00 MB/s	       100.0 packed%	   3669569 rows/s	  338682 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    2269	    270731 ns/op	 509.32 MB/s	       100.0 packed%	   3693704 rows/s	  338677 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    2239	    273473 ns/op	 504.22 MB/s	       100.0 packed%	   3656664 rows/s	  338676 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    1965	    273495 ns/op	 504.18 MB/s	       100.0 packed%	   3656371 rows/s	  338676 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2238	    269691 ns/op	 511.42 MB/s	       100.0 packed%	   3707951 rows/s	  379489 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2287	    265154 ns/op	 520.17 MB/s	       100.0 packed%	   3771398 rows/s	  379404 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2242	    267468 ns/op	 515.67 MB/s	       100.0 packed%	   3738758 rows/s	  379819 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2217	    268142 ns/op	 514.37 MB/s	       100.0 packed%	   3729363 rows/s	  379626 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2241	    265343 ns/op	 519.80 MB/s	       100.0 packed%	   3768707 rows/s	  379840 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2295	    272764 ns/op	 505.66 MB/s	       100.0 packed%	   3666172 rows/s	  341639 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2221	    268555 ns/op	 513.58 MB/s	       100.0 packed%	   3723631 rows/s	  341713 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2239	    264978 ns/op	 520.52 MB/s	       100.0 packed%	   3773905 rows/s	  341681 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2329	    264930 ns/op	 520.61 MB/s	       100.0 packed%	   3774589 rows/s	  341655 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2224	    266029 ns/op	 518.46 MB/s	       100.0 packed%	   3758992 rows/s	  341561 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2293	    266144 ns/op	 518.23 MB/s	       100.0 packed%	   3757360 rows/s	  341931 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2298	    261544 ns/op	 527.35 MB/s	       100.0 packed%	   3823447 rows/s	  341811 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2252	    271275 ns/op	 508.43 MB/s	       100.0 packed%	   3686295 rows/s	  341873 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2257	    284019 ns/op	 485.62 MB/s	       100.0 packed%	   3520888 rows/s	  341922 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2174	    285815 ns/op	 482.57 MB/s	       100.0 packed%	   3498771 rows/s	  341849 B/op	     126 allocs/op
+PASS

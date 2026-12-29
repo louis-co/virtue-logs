@@ -1,0 +1,26 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/louis-co/open-vlogs/internal/ingest
+cpu: Apple M6
+BenchmarkJSONLineArrays/Plain1000-2         	    2320	    248960 ns/op	 553.86 MB/s	       100.0 packed%	   4016705 rows/s	  338786 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    2540	    235239 ns/op	 586.17 MB/s	       100.0 packed%	   4250990 rows/s	  338671 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    2554	    235017 ns/op	 586.72 MB/s	       100.0 packed%	   4255003 rows/s	  338671 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    2546	    234994 ns/op	 586.78 MB/s	       100.0 packed%	   4255432 rows/s	  338671 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/Plain1000-2         	    2564	    240928 ns/op	 572.33 MB/s	       100.0 packed%	   4150610 rows/s	  338671 B/op	      92 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2377	    251864 ns/op	 547.62 MB/s	       100.0 packed%	   3970393 rows/s	  380014 B/op	     127 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2326	    252519 ns/op	 546.20 MB/s	       100.0 packed%	   3960098 rows/s	  379958 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2413	    241376 ns/op	 571.41 MB/s	       100.0 packed%	   4142920 rows/s	  379979 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2521	    237567 ns/op	 580.57 MB/s	       100.0 packed%	   4209333 rows/s	  379992 B/op	     127 allocs/op
+BenchmarkJSONLineArrays/ObjectFirst-2       	    2494	    246441 ns/op	 559.67 MB/s	       100.0 packed%	   4057764 rows/s	  380094 B/op	     127 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2554	    233216 ns/op	 591.40 MB/s	       100.0 packed%	   4287865 rows/s	  341765 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2343	    254309 ns/op	 542.35 MB/s	       100.0 packed%	   3932223 rows/s	  341751 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2448	    243469 ns/op	 566.50 MB/s	       100.0 packed%	   4107295 rows/s	  341743 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2416	    242794 ns/op	 568.07 MB/s	       100.0 packed%	   4118716 rows/s	  341754 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectMiddle-2      	    2496	    240163 ns/op	 574.30 MB/s	       100.0 packed%	   4163837 rows/s	  341757 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2510	    238380 ns/op	 578.59 MB/s	       100.0 packed%	   4194981 rows/s	  341764 B/op	     125 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2492	    242040 ns/op	 569.84 MB/s	       100.0 packed%	   4131553 rows/s	  342037 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2468	    241950 ns/op	 570.06 MB/s	       100.0 packed%	   4133093 rows/s	  342050 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2463	    242233 ns/op	 569.39 MB/s	       100.0 packed%	   4128260 rows/s	  342029 B/op	     126 allocs/op
+BenchmarkJSONLineArrays/ObjectLast-2        	    2484	    242062 ns/op	 569.79 MB/s	       100.0 packed%	   4131170 rows/s	  342056 B/op	     127 allocs/op
+PASS
+ok  	github.com/louis-co/open-vlogs/internal/ingest	12.231s

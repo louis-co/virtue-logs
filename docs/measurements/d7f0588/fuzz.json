@@ -1,0 +1,114 @@
+{
+  "FuzzDecodeHexValues": {
+    "executions": 274542,
+    "package": "store"
+  },
+  "FuzzDecodeWALEnvelope": {
+    "executions": 227277,
+    "package": "store"
+  },
+  "FuzzDictionaryEncoding": {
+    "executions": 66461,
+    "package": "store"
+  },
+  "FuzzFlattenJSON": {
+    "executions": 311936,
+    "package": "logdata"
+  },
+  "FuzzJSONAccounting": {
+    "executions": 71850,
+    "package": "ingest"
+  },
+  "FuzzJournalEntry": {
+    "executions": 18558,
+    "package": "ingest"
+  },
+  "FuzzLearnMessage": {
+    "executions": 95977,
+    "package": "store"
+  },
+  "FuzzLokiPush": {
+    "executions": 161,
+    "package": "ingest"
+  },
+  "FuzzMappedDictionary": {
+    "executions": 224485,
+    "package": "store"
+  },
+  "FuzzNativeDecode": {
+    "executions": 10317,
+    "package": "ingest"
+  },
+  "FuzzOTLPPacked": {
+    "executions": 31212,
+    "package": "ingest"
+  },
+  "FuzzOTLPRecordIDs": {
+    "executions": 58309,
+    "package": "ingest"
+  },
+  "FuzzOTLPWire": {
+    "executions": 30525,
+    "package": "ingest"
+  },
+  "FuzzPackedJSONLines": {
+    "executions": 73206,
+    "package": "ingest"
+  },
+  "FuzzPackedValue": {
+    "executions": 279454,
+    "package": "logdata"
+  },
+  "FuzzPartIndex": {
+    "executions": 193852,
+    "package": "store"
+  },
+  "FuzzQuoteScan": {
+    "executions": 343720,
+    "package": "logdata"
+  },
+  "FuzzReadDictionary": {
+    "executions": 213551,
+    "package": "store"
+  },
+  "FuzzReadIntegerColumn": {
+    "executions": 222107,
+    "package": "store"
+  },
+  "FuzzStream": {
+    "executions": 244849,
+    "package": "logdata"
+  },
+  "FuzzStructuredMessages": {
+    "executions": 204678,
+    "package": "store"
+  },
+  "FuzzSyslog": {
+    "executions": 6914,
+    "package": "ingest"
+  },
+  "FuzzTemplateValues": {
+    "executions": 244231,
+    "package": "store"
+  },
+  "FuzzTokenFilter": {
+    "executions": 190978,
+    "package": "store"
+  },
+  "FuzzTypedColumns": {
+    "executions": 105285,
+    "package": "store"
+  },
+  "FuzzUnmarshalPacked": {
+    "executions": 110587,
+    "package": "store"
+  },
+  "FuzzWordDecoder": {
+    "executions": 237853,
+    "package": "store"
+  },
+  "FuzzWordRoundtrip": {
+    "executions": 19065,
+    "package": "store"
+  }
+}
