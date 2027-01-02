@@ -21,6 +21,9 @@ func TestBufferedDisclosure(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer a.Close()
+	if _, capacity := a.cfg.Ingest.SmallCommits(); capacity != 0 {
+		t.Fatal("buffered writes acquired separate commit slots")
+	}
 	for _, path := range []string{"/internal/rpc/insert?version=v1", "/internal/insert?version=v1", "/internal/rpc/force_flush?version=v1"} {
 		request{method: "POST", path: path}.call(t, a, 404)
 	}

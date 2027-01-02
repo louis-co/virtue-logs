@@ -72,7 +72,14 @@ func (s *Server) HTTP(protocol string, handler func(*Batch, http.ResponseWriter,
 			http.Error(w, "too many concurrent inserts", http.StatusTooManyRequests)
 			return
 		}
-		defer s.gate.Leave()
+		commitSlot := false
+		defer func() {
+			if commitSlot {
+				<-s.smallCommits
+			} else {
+				s.gate.Leave()
+			}
+		}()
 		t, err := logdata.TenantFromHeader(r.Header)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -105,6 +112,20 @@ func (s *Server) HTTP(protocol string, handler func(*Batch, http.ResponseWriter,
 		if b.invalidLines != 0 {
 			if recorder, ok := w.(interface{ SetInvalidLines(uint64) }); ok {
 				recorder.SetInvalidLines(b.invalidLines)
+			}
+		}
+		// Only the final flush can give up admission. No further parsing
+		// or decompression can occur and the caller still waits for Flush.
+		// If the bounded commit slots are full, keep the original slot.
+		if s.smallCommits != nil && s.gate.Full() && protocol == "jsonline" && err == nil && b.received == 0 &&
+			b.bytes > 0 && b.bytes <= 16<<10 && r.ContentLength > 0 && r.ContentLength <= 4096 &&
+			len(r.URL.RawQuery) <= 4096 && (r.Header.Get("Content-Encoding") == "" ||
+			strings.EqualFold(r.Header.Get("Content-Encoding"), "identity")) {
+			select {
+			case s.smallCommits <- struct{}{}:
+				commitSlot = true
+				s.gate.Leave()
+			default:
 			}
 		}
 		writeErr := b.Flush()

@@ -414,6 +414,12 @@ func (db *DB) write(ctx context.Context, t logdata.Tenant, rows []logdata.Row, s
 		return nil
 	}
 	minTS, maxTS := db.IngestBounds()
+	// A single in-window row needs no partition map or sorted key list.
+	// Keep our own row slice, just as in the grouping path below.
+	if len(rows) == 1 && rows[0].Time >= minTS && rows[0].Time <= maxTS {
+		day := time.Unix(0, rows[0].Time).UTC().Format("20060102")
+		return db.writeDay(ctx, t, day, []logdata.Row{rows[0]}, false)
+	}
 	groups := make(map[string][]logdata.Row)
 	dropped := 0
 	var last int64 = -1

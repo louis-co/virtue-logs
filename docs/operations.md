@@ -95,7 +95,11 @@ Each process applies changes independently. HTTP Basic, endpoint keys, raw syslo
 
 ## Traffic limits
 
-HTTP uploads and OTLP gRPC share a dedicated insertion limit. `-maxConcurrentInserts` defaults to twice the available CPU count. `-insert.maxQueueDuration` defaults to one minute. A full queue returns HTTP 429 with a retry hint or gRPC ResourceExhausted before committing that request. Syslog uses independent stream and packet listeners.
+HTTP uploads and OTLP gRPC share an insertion limit. A positive `-maxConcurrentInserts` bounds entire requests, including the final commit. The default (zero) uses twice the available CPU count for admission and parsing. `-insert.maxQueueDuration` defaults to one minute. A full queue returns HTTP 429 with a retry hint or gRPC ResourceExhausted before committing that request. Syslog uses independent stream and packet listeners.
+
+With the default limit and synced local storage, up to 32 small JSON Lines requests can release their parsing slots when the slots are full, then wait for the final commit. This lets concurrent clients share a WAL sync. Each request still waits for its own commit result. When all 32 slots are in use, subsequent requests keep their original slots through completion. The extra slots apply only to uncompressed uploads with known length up to 4 KiB, a query string up to 4 KiB, a normalized batch up to 16 KiB and no earlier committed batch. Compressed, chunked, buffered and remote writes retain the usual limit.
+
+Monitor `open_vlogs_small_commit_active` and `open_vlogs_small_commit_capacity` alongside `vm_concurrent_insert_current` and `vm_concurrent_insert_capacity`. To bound all in-flight inserts to eight, for example, set `-maxConcurrentInserts=8`. See [small-write measurements](small-writes.md).
 
 ## Queries and diagnostics
 

@@ -31,6 +31,7 @@ type Server struct {
 	MaxConcurrent                               int
 	MaxQueueDuration                            time.Duration
 	gate                                        admission.Gate
+	smallCommits                                chan struct{}
 	NativeMaxRequestSize                        int64
 	DatadogMaxRequestSize, SplunkMaxRequestSize int64
 	SplunkTenant                                logdata.Tenant

@@ -58,28 +58,34 @@ func (db *DB) writeDays(ctx context.Context, tenant logdata.Tenant, days map[str
 		}
 	}
 	for _, day := range slices.Sorted(maps.Keys(days)) {
-		rows := days[day]
-		for len(rows) > 0 {
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-			n, size := 0, 0
-			b := batch{tenant: tenant}
-			for n < len(rows) && n < 4096 && size < 4<<20 {
-				b.extend(n, rows[n].Time)
-				next := rows[n].Size()
-				if next > 2<<20 {
-					return errors.New("row exceeds 2 MiB")
-				}
-				n++
-				size += next
-			}
-			b.rows, b.size = rows[:n:n], size
-			if err := db.prepareWrite(ctx, day, b, exclusive); err != nil {
-				return err
-			}
-			rows = rows[n:]
+		if err := db.writeDay(ctx, tenant, day, days[day], exclusive); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+func (db *DB) writeDay(ctx context.Context, tenant logdata.Tenant, day string, rows []logdata.Row, exclusive bool) error {
+	for len(rows) > 0 {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		n, size := 0, 0
+		b := batch{tenant: tenant}
+		for n < len(rows) && n < 4096 && size < 4<<20 {
+			b.extend(n, rows[n].Time)
+			next := rows[n].Size()
+			if next > 2<<20 {
+				return errors.New("row exceeds 2 MiB")
+			}
+			n++
+			size += next
+		}
+		b.rows, b.size = rows[:n:n], size
+		if err := db.prepareWrite(ctx, day, b, exclusive); err != nil {
+			return err
+		}
+		rows = rows[n:]
 	}
 	return nil
 }
@@ -224,7 +230,10 @@ func (q *commitQueue) wait(group *commitGroup, queued bool, now time.Time) (<-ch
 	group.ready = make(chan struct{})
 	group.target = q.target
 	delay := q.delay
-	if queued {
+	// Small requests on slow disks can arrive a scheduler tick apart.
+	// Give them the same bounded window as a queued group. Reaching
+	// the observed target still wakes the leader immediately.
+	if queued || (delay == maxGroupDelay && group.size <= 16<<10) {
 		delay *= 2
 	}
 	return group.ready, delay
